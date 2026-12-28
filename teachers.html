@@ -23,21 +23,21 @@
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/about">Our School</a><span aria-hidden="true">/</span><span aria-current="page">Teachers Directory</span></nav>
       <div class="page-intro-grid">
         <h1>Faculty &amp; <em>educators.</em></h1>
-        <p>Search teachers by name, subject or department. Verified staff profiles will populate once approved by the school.</p>
+        <p>Search teachers by name, qualification, subject or department.</p>
       </div>
     </div>
   </section>
 
-  <!-- Module 03: Teachers Directory -->
+  <!-- Module 03: Teachers Directory (Demo Cards Active by Default) -->
   <section class="section">
     <div class="wrap stack-lg">
       <div class="callout callout-preview">
         <span class="callout-icon" aria-hidden="true">i</span>
-        <div><strong>No Invented Staff Published:</strong> Real faculty names, qualifications and portraits await official school approval. Toggle preview cards below only to test search and filter interactions.</div>
+        <div><strong>Demo Faculty List:</strong> Names and profiles below are fictional demo entries demonstrating search, department and subject filters. Replace with approved CBS Inter College faculty records before final publication.</div>
       </div>
 
       <div class="row-between">
-        <label class="checkbox-row"><input type="checkbox" id="showFacultyPreview"> Show clearly labeled fictional layout preview cards</label>
+        <strong style="font-size:14px" id="teacherCount">Showing 8 demo faculty profiles</strong>
         <a href="/teacher-registration" class="btn btn-outline btn-sm">Teacher registration portal →</a>
       </div>
 
@@ -49,9 +49,11 @@
         <select id="deptFilter" aria-label="Filter by department">
           <option value="All">All departments</option>
           <option value="Science">Science</option>
+          <option value="Mathematics">Mathematics</option>
           <option value="Languages">Languages</option>
           <option value="Humanities">Humanities</option>
           <option value="Primary">Primary</option>
+          <option value="Technology">Technology</option>
         </select>
         <select id="subjectFilter" aria-label="Filter by subject">
           <option value="All">All subjects</option>
@@ -63,6 +65,8 @@
           <option value="English">English</option>
           <option value="History">History</option>
           <option value="Civics">Civics</option>
+          <option value="Geography">Geography</option>
+          <option value="Computer Basics">Computer Basics</option>
           <option value="Science">Science</option>
         </select>
       </div>
@@ -74,41 +78,41 @@
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
-  import { SAMPLE_TEACHERS } from '/assets/js/data/mock-data.js';
   import { renderEmptyState } from '/assets/js/components/ui.js';
   import { escapeHtml } from '/assets/js/utils/validate.js';
   initPublicShell('teachers');
 
+  const DEMO_FACULTY = [
+    { name: 'Mr. Arvind Sharma [Demo]', initials: 'AS', role: 'Senior Lecturer', dept: 'Science', subjects: ['Physics', 'Mathematics'], qualification: 'M.Sc. Physics, B.Ed.', classes: 'Class XI–XII (Science)' },
+    { name: 'Mrs. Sunita Verma [Demo]', initials: 'SV', role: 'Senior Lecturer', dept: 'Languages', subjects: ['Hindi', 'English'], qualification: 'M.A. Hindi, B.Ed.', classes: 'Class IX–XII' },
+    { name: 'Dr. Vivek Mishra [Demo]', initials: 'VM', role: 'Lecturer', dept: 'Science', subjects: ['Chemistry', 'Biology'], qualification: 'Ph.D., M.Sc. Chemistry', classes: 'Class XI–XII (Science)' },
+    { name: 'Mrs. Kavita Tiwari [Demo]', initials: 'KT', role: 'Lecturer', dept: 'Humanities', subjects: ['History', 'Civics'], qualification: 'M.A. History, B.Ed.', classes: 'Class XI–XII (Arts)' },
+    { name: 'Mr. Rohit Yadav [Demo]', initials: 'RY', role: 'Assistant Teacher', dept: 'Mathematics', subjects: ['Mathematics', 'Science'], qualification: 'B.Sc., B.Ed.', classes: 'Class VI–X' },
+    { name: 'Ms. Priya Pandey [Demo]', initials: 'PP', role: 'Assistant Teacher', dept: 'Languages', subjects: ['English', 'Geography'], qualification: 'M.A. English, B.Ed.', classes: 'Class VI–X' },
+    { name: 'Mr. Aman Gupta [Demo]', initials: 'AG', role: 'Computer Instructor', dept: 'Technology', subjects: ['Computer Basics', 'Mathematics'], qualification: 'BCA, MCA', classes: 'Class VI–XII' },
+    { name: 'Mrs. Meena Dubey [Demo]', initials: 'MD', role: 'Primary Teacher', dept: 'Primary', subjects: ['Hindi', 'Mathematics', 'Science'], qualification: 'B.A., D.El.Ed.', classes: 'Playway – Class V' }
+  ];
+
   const grid = document.getElementById('teacherGrid');
-  const toggle = document.getElementById('showFacultyPreview');
+  const countEl = document.getElementById('teacherCount');
   const search = document.getElementById('teacherSearch');
   const dept = document.getElementById('deptFilter');
   const subj = document.getElementById('subjectFilter');
 
   function render() {
-    if (!toggle.checked) {
-      grid.innerHTML = renderEmptyState({
-        icon: '🎓',
-        title: 'Official faculty directory pending school approval',
-        message: 'Chandra Bhan Singh Inter College has not yet submitted approved staff profiles for public listing. Use the checkbox above to test search and filtering with fictional preview cards.',
-        actionHtml: `<button type="button" class="btn btn-primary" id="enablePreviewBtn">Preview layout with sample slots</button>`
-      });
-      grid.querySelector('#enablePreviewBtn')?.addEventListener('click', () => { toggle.checked = true; render(); });
-      return;
-    }
-
     const q = search.value.trim().toLowerCase();
-    const list = SAMPLE_TEACHERS.filter(t => {
+    const list = DEMO_FACULTY.filter(t => {
       const mDept = dept.value === 'All' || t.dept === dept.value;
       const mSubj = subj.value === 'All' || t.subjects.includes(subj.value);
       const mQ = !q || [t.name, t.role, t.dept, t.qualification, ...t.subjects].join(' ').toLowerCase().includes(q);
       return mDept && mSubj && mQ;
     });
 
+    countEl.textContent = `Showing ${list.length} of ${DEMO_FACULTY.length} demo faculty profiles`;
     if (!list.length) {
       grid.innerHTML = renderEmptyState({
         icon: '⌕',
-        title: 'No matching faculty slots',
+        title: 'No matching faculty found',
         message: 'Try clearing the search query or selecting All departments and subjects.',
         actionHtml: `<button type="button" class="btn btn-outline" id="resetFiltersBtn">Reset filters</button>`
       });
@@ -119,7 +123,7 @@
     grid.innerHTML = `<div class="grid-3">${list.map(t => `
       <article class="profile-card">
         <div class="row-wrap" style="flex-wrap:nowrap">
-          <div class="profile-avatar" aria-hidden="true">${escapeHtml(t.name.split(' ').slice(0,2).map(w=>w[0]).join(''))}</div>
+          <div class="profile-avatar" aria-hidden="true">${escapeHtml(t.initials)}</div>
           <div>
             <span class="profile-role">${escapeHtml(t.role)} · ${escapeHtml(t.dept)}</span>
             <h3>${escapeHtml(t.name)}</h3>
@@ -130,13 +134,12 @@
           <div><strong>Subjects:</strong> ${escapeHtml(t.subjects.join(', '))}</div>
           <div><strong>Classes:</strong> ${escapeHtml(t.classes)}</div>
         </div>
-        <span class="badge badge-gold badge-plain" style="justify-self:start">Fictional Sample Slot</span>
+        <span class="badge badge-gold badge-plain" style="justify-self:start">Demo Profile</span>
       </article>
     `).join('')}</div>`;
   }
 
-  [toggle, search, dept, subj].forEach(el => el.addEventListener('input', render));
-  toggle.addEventListener('change', render);
+  [search, dept, subj].forEach(el => el.addEventListener('input', render));
   render();
 </script>
 </body>
