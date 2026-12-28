@@ -1,0 +1,32 @@
+project_id = "cbs-inter-college"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public"]
+max_rows = 1000
+
+[auth]
+enabled = true
+site_url = "https://cbs-inter-college.eatoniainfotech.workers.dev"
+additional_redirect_urls = ["http://localhost:8765", "https://cbs-inter-college.eatoniainfotech.workers.dev/staff-login"]
+jwt_expiry = 3600
+enable_signup = false
+enable_anonymous_sign_ins = false
+
+[storage]
+enabled = true
+file_size_limit = "5MiB"
+
+[functions.tc-verify]
+verify_jwt = false
+
+[functions.submit-complaint]
+verify_jwt = false
+
+[functions.track-complaint]
+verify_jwt = false
+
+[functions.submit-admission]
+verify_jwt = false
