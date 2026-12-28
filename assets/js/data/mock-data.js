@@ -56,46 +56,72 @@ export const SAMPLE_TEACHER_APPROVALS = [
 export const SAMPLE_NOTICES = [
   {
     id: 'NTC-PRV-01',
-    title: '[Sample Preview] Demonstration of Pinned Notice Layout',
-    date: '2026-12-24',
-    category: 'General',
+    title: '[Demo] Admissions Open Enquiry for Session 2026–27',
+    date: '2026-12-26',
+    category: 'Admissions',
     pinned: true,
     important: true,
     archived: false,
-    summary: 'This fictional placeholder illustrates how school-approved pinned announcements will appear once published by the administration.',
-    body: 'This is a Stage A interface preview only and is NOT an official CBS Inter College notice. In Stage B, administrators will publish dated official notices with optional PDF circulars from the Admin Dashboard.',
+    summary: 'Demo announcement: Enquiries open for Playway through Class XII (Science & Arts). Confirm seat availability with the school office.',
+    body: 'This is a DEMO notice placed for website preview only. Contact the school office on +91 98382 80008 for authentic admission dates, forms, and fee confirmation.',
     hasPdf: true,
-    pdfName: 'sample-circular-placeholder.pdf (not uploaded)'
+    pdfName: 'demo-admission-guide.pdf (sample slot)'
   },
   {
     id: 'NTC-PRV-02',
-    title: '[Sample Preview] Examination Schedule Notice Format',
-    date: '2026-12-18',
+    title: '[Demo] Pre-Board Examination Schedule Released',
+    date: '2026-12-20',
     category: 'Examinations',
-    pinned: false,
+    pinned: true,
     important: false,
     archived: false,
-    summary: 'Preview of how term examination dates, instructions and downloadable timetables will be organized.',
-    body: 'Replace this sample notice with verified UP Board / internal examination schedules approved by the Principal.',
+    summary: 'Demo preview of how UP Board High School & Intermediate pre-board timetables and instructions are published.',
+    body: 'Demo notice: Students of Classes X and XII are advised to check subject-wise revision slots and laboratory practical instructions.',
     hasPdf: true,
-    pdfName: 'sample-exam-timetable.pdf (not uploaded)'
+    pdfName: 'demo-preboard-timetable.pdf (sample slot)'
   },
   {
     id: 'NTC-PRV-03',
-    title: '[Sample Preview] Holiday Announcement Card',
-    date: '2026-12-10',
+    title: '[Demo] Winter Vacation & School Reopening Notice',
+    date: '2026-12-15',
     category: 'Holidays',
     pinned: false,
     important: false,
     archived: false,
-    summary: 'Example holiday card showing category badge, date indicator and concise announcement copy.',
-    body: 'Official school holiday notices are issued solely by the CBS Inter College office.',
+    summary: 'Demo holiday notice card illustrating holiday dates and parent communication layout.',
+    body: 'Official school holiday circulars are approved solely by the CBS Inter College Principal and office.',
     hasPdf: false,
     pdfName: ''
   },
   {
     id: 'NTC-PRV-04',
-    title: '[Sample Preview] Archived Circular Format',
+    title: '[Demo] Parent–Teacher Interaction & Progress Review',
+    date: '2026-12-11',
+    category: 'General',
+    pinned: false,
+    important: false,
+    archived: false,
+    summary: 'Demo notice showing PTM timing, venue and academic review instructions.',
+    body: 'Parents and guardians can preview how meeting invitations and reminders will appear once Stage B CMS is live.',
+    hasPdf: false,
+    pdfName: ''
+  },
+  {
+    id: 'NTC-PRV-05',
+    title: '[Demo] Cyber Safety & Student Awareness Workshop',
+    date: '2026-12-04',
+    category: 'General',
+    pinned: false,
+    important: false,
+    archived: false,
+    summary: 'Illustrative circular highlighting student safety, health and cyber awareness sessions.',
+    body: 'Chandra Bhan Singh Inter College emphasizes awareness activities alongside classroom instruction.',
+    hasPdf: false,
+    pdfName: ''
+  },
+  {
+    id: 'NTC-PRV-06',
+    title: '[Demo] Archived Summer Orientation Circular',
     date: '2026-07-02',
     category: 'Admissions',
     pinned: false,
@@ -109,14 +135,19 @@ export const SAMPLE_NOTICES = [
 ];
 
 export const SAMPLE_CALENDAR_EVENTS = [
-  { id: 'EV-01', date: '2026-12-05', title: '[Sample] Unit Test Review', category: 'exam', desc: 'Preview placeholder showing an examination review event.' },
-  { id: 'EV-02', date: '2026-12-12', title: '[Sample] Parent-Teacher Meet', category: 'meeting', desc: 'Preview placeholder for parent-teacher interaction schedule.' },
-  { id: 'EV-03', date: '2026-12-19', title: '[Sample] Cultural Assembly', category: 'event', desc: 'Preview placeholder for cultural & awareness observance.' },
-  { id: 'EV-04', date: '2026-12-25', title: '[Sample] Winter Holiday', category: 'holiday', desc: 'Preview placeholder demonstrating holiday indicator styling.' },
-  { id: 'EV-05', date: '2027-01-12', title: '[Sample] Youth Day Observance', category: 'event', desc: 'Illustrative calendar preview item.' },
-  { id: 'EV-06', date: '2027-01-26', title: '[Sample] Republic Day', category: 'holiday', desc: 'National observance placeholder.' },
-  { id: 'EV-07', date: '2027-02-15', title: '[Sample] Pre-Board Practice', category: 'exam', desc: 'Illustrative examination schedule preview.' },
-  { id: 'EV-08', date: '2026-11-14', title: "[Sample] Children's Day", category: 'event', desc: 'Illustrative school event preview.' }
+  { id: 'EV-01', date: '2026-12-03', title: '[Demo] Morning Safety Assembly', category: 'event', desc: 'Demo preview: health and cyber-safety awareness assembly.' },
+  { id: 'EV-02', date: '2026-12-05', title: '[Demo] Unit Test Review', category: 'exam', desc: 'Demo preview: internal assessment feedback session.' },
+  { id: 'EV-03', date: '2026-12-12', title: '[Demo] Parent-Teacher Meet', category: 'meeting', desc: 'Demo preview: quarterly guardian interaction day.' },
+  { id: 'EV-04', date: '2026-12-19', title: '[Demo] Cultural Programme', category: 'event', desc: 'Demo preview: student cultural performances & awards.' },
+  { id: 'EV-05', date: '2026-12-25', title: '[Demo] Winter Holiday', category: 'holiday', desc: 'Demo preview: holiday indicator styling.' },
+  { id: 'EV-06', date: '2026-12-28', title: '[Demo] Sports Practice Day', category: 'event', desc: 'Demo preview: annual sports preparation slot.' },
+  { id: 'EV-07', date: '2027-01-12', title: '[Demo] Youth Day Observance', category: 'event', desc: 'Illustrative calendar preview item.' },
+  { id: 'EV-08', date: '2027-01-18', title: '[Demo] Pre-Board Exams Begin', category: 'exam', desc: 'Illustrative examination schedule preview.' },
+  { id: 'EV-09', date: '2027-01-26', title: '[Demo] Republic Day', category: 'holiday', desc: 'National observance placeholder.' },
+  { id: 'EV-10', date: '2027-02-06', title: '[Demo] Science Exhibition', category: 'event', desc: 'Illustrative student project showcase.' },
+  { id: 'EV-11', date: '2027-02-15', title: '[Demo] Practical Exam Week', category: 'exam', desc: 'Illustrative Class XII practical preview.' },
+  { id: 'EV-12', date: '2027-03-20', title: '[Demo] Annual Result Preview', category: 'meeting', desc: 'Illustrative session wrap-up & PTM.' },
+  { id: 'EV-13', date: '2026-11-14', title: "[Demo] Children's Day", category: 'event', desc: 'Illustrative school event preview.' }
 ];
 
 export const SAMPLE_TC_RECORDS = [

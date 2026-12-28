@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Campus Gallery | CBS Inter College</title>
-<meta name="description" content="Explore campus visual previews, classroom, sports, cultural activities and events gallery for Chandra Bhan Singh Inter College.">
+<meta name="description" content="Campus photo gallery with category filters and keyboard-accessible lightbox for Chandra Bhan Singh Inter College.">
 <meta name="theme-color" content="#123D35">
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/gallery">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
@@ -23,26 +23,26 @@
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/campus">Campus Life</a><span aria-hidden="true">/</span><span aria-current="page">Gallery</span></nav>
       <div class="page-intro-grid">
         <h1>Campus <em>gallery.</em></h1>
-        <p>Filterable photo showcase with full-screen keyboard-accessible lightbox. All current visuals are clearly labeled illustrative previews.</p>
+        <p>Filterable photo showcase with full-screen keyboard-accessible lightbox (click any photo to expand).</p>
       </div>
     </div>
   </section>
 
-  <!-- Module 05: Campus Gallery -->
+  <!-- Module 05: Campus Gallery (Real Local Demo Photos) -->
   <section class="section">
     <div class="wrap stack-lg">
       <div class="callout callout-preview">
         <span class="callout-icon" aria-hidden="true">i</span>
-        <div><strong>Illustrative Assets Only:</strong> Student and campus photos shown below are existing illustrative preview visuals awaiting school authorization before publishing genuine student photography.</div>
+        <div><strong>Demo Gallery Visuals:</strong> Stock demo photographs are displayed alongside the existing campus preview. Replace with official school-approved photographs before final publication.</div>
       </div>
 
       <div class="chip-group" id="galleryFilters" role="group" aria-label="Filter gallery by category">
         <button type="button" class="chip active" data-cat="All" aria-pressed="true">All</button>
         <button type="button" class="chip" data-cat="Campus" aria-pressed="false">Campus</button>
         <button type="button" class="chip" data-cat="Classrooms" aria-pressed="false">Classrooms</button>
+        <button type="button" class="chip" data-cat="Labs" aria-pressed="false">Labs &amp; Library</button>
         <button type="button" class="chip" data-cat="Sports" aria-pressed="false">Sports</button>
         <button type="button" class="chip" data-cat="Cultural" aria-pressed="false">Cultural</button>
-        <button type="button" class="chip" data-cat="Events" aria-pressed="false">Events</button>
       </div>
 
       <div class="gallery-grid" id="galleryGrid"></div>
@@ -56,23 +56,15 @@
   initPublicShell('gallery');
 
   const ITEMS = [
-    { id: 1, cat: 'Campus', title: 'Campus Exterior Visual', desc: 'Illustrative campus preview · subject to school verification', img: '/assets/campus-poster.webp', label: 'Illustrative' },
-    { id: 2, cat: 'Classrooms', title: 'Student Learning Portrait', desc: 'Illustrative portrait asset · awaiting approved student photos', img: '/assets/student-portrait.jpg', label: 'Illustrative' },
-    { id: 3, cat: 'Sports', title: 'Sports & Physical Education Slot', desc: 'Reserved for approved CBS sports day photographs', svg: 'sports', label: 'Placeholder Slot' },
-    { id: 4, cat: 'Cultural', title: 'Cultural Celebrations Slot', desc: 'Reserved for approved annual & national observance photos', svg: 'cultural', label: 'Placeholder Slot' },
-    { id: 5, cat: 'Events', title: 'Educational Tours & Workshops Slot', desc: 'Reserved for verified student excursion photographs', svg: 'events', label: 'Placeholder Slot' },
-    { id: 6, cat: 'Classrooms', title: 'Science & Activity Room Slot', desc: 'Reserved for verified classroom and lab imagery', svg: 'class', label: 'Placeholder Slot' }
+    { id: 1, cat: 'Campus', title: 'Campus Exterior Preview', desc: 'Existing campus visual · subject to school verification', img: '/assets/campus-poster.webp', label: 'Campus Preview' },
+    { id: 2, cat: 'Classrooms', title: 'Interactive Classroom Hall', desc: 'Demo stock photo illustrating structured classroom learning', img: '/assets/demo/demo-classroom.jpg', label: 'Demo Photo' },
+    { id: 3, cat: 'Labs', title: 'School Library & Reading Shelves', desc: 'Demo stock photo representing academic book collections', img: '/assets/demo/demo-library.jpg', label: 'Demo Photo' },
+    { id: 4, cat: 'Labs', title: 'Science Laboratory Setup', desc: 'Demo stock photo representing practical chemistry & science lab', img: '/assets/demo/demo-science-lab.jpg', label: 'Demo Photo' },
+    { id: 5, cat: 'Labs', title: 'Computer Education Session', desc: 'Demo stock photo illustrating digital literacy learning', img: '/assets/demo/demo-computer.jpg', label: 'Demo Photo' },
+    { id: 6, cat: 'Sports', title: 'Sports & Athletics Ground', desc: 'Demo stock photo representing student sports activities', img: '/assets/demo/demo-sports.jpg', label: 'Demo Photo' },
+    { id: 7, cat: 'Cultural', title: 'Annual Function & Cultural Stage', desc: 'Demo stock photo illustrating festive school celebrations', img: '/assets/demo/demo-cultural.jpg', label: 'Demo Photo' },
+    { id: 8, cat: 'Classrooms', title: 'Student Learning Portrait', desc: 'Illustrative portrait visual · awaiting school consent', img: '/assets/student-portrait.jpg', label: 'Illustrative' }
   ];
-
-  function slotSvg(type) {
-    const map = {
-      sports: `<svg viewBox="0 0 320 200" width="100%" height="100%" aria-hidden="true"><rect width="320" height="200" fill="#EBE4D8"/><circle cx="160" cy="100" r="56" fill="#E5BD63"/><circle cx="160" cy="100" r="36" fill="none" stroke="#123D35" stroke-width="5"/><path d="M124 100h72M160 64v72" stroke="#123D35" stroke-width="4"/></svg>`,
-      cultural: `<svg viewBox="0 0 320 200" width="100%" height="100%" aria-hidden="true"><rect width="320" height="200" fill="#123D35"/><path d="M80 140l40-70 40 40 40-55 40 85z" fill="#E5BD63"/><circle cx="105" cy="54" r="14" fill="#F5F1EA"/></svg>`,
-      events: `<svg viewBox="0 0 320 200" width="100%" height="100%" aria-hidden="true"><rect width="320" height="200" fill="#E3EDEA"/><rect x="85" y="55" width="150" height="95" rx="8" fill="#123D35"/><rect x="105" y="42" width="14" height="26" rx="4" fill="#E5BD63"/><rect x="201" y="42" width="14" height="26" rx="4" fill="#E5BD63"/><rect x="105" y="88" width="110" height="10" rx="4" fill="#F5F1EA"/><rect x="105" y="108" width="76" height="10" rx="4" fill="#E5BD63"/></svg>`,
-      class: `<svg viewBox="0 0 320 200" width="100%" height="100%" aria-hidden="true"><rect width="320" height="200" fill="#F9EFD6"/><rect x="70" y="46" width="180" height="108" rx="6" fill="#123D35" stroke="#B88A24" stroke-width="4"/><text x="160" y="110" text-anchor="middle" fill="#E5BD63" font-family="Georgia,serif" font-style="italic" font-size="38">Aa · ∑</text></svg>`
-    };
-    return map[type] || map.class;
-  }
 
   let activeCat = 'All';
   let visibleList = ITEMS;
@@ -96,7 +88,7 @@
         </div>
         <div class="lightbox-stage">
           <button type="button" class="lightbox-nav-btn lightbox-prev" id="lbPrev" aria-label="Previous image">‹</button>
-          <div class="lightbox-media">${it.img ? `<img src="${it.img}" alt="${escapeHtml(it.title)}">` : slotSvg(it.svg)}</div>
+          <div class="lightbox-media"><img src="${it.img}" alt="${escapeHtml(it.title)}"></div>
           <button type="button" class="lightbox-nav-btn lightbox-next" id="lbNext" aria-label="Next image">›</button>
         </div>
         <div class="lightbox-foot"><strong>${escapeHtml(it.title)}</strong> — ${escapeHtml(it.desc)}</div>
@@ -131,7 +123,7 @@
     grid.innerHTML = visibleList.map((it, idx) => `
       <button type="button" class="gallery-tile" data-idx="${idx}" aria-label="View ${escapeHtml(it.title)}">
         <div class="gallery-thumb">
-          ${it.img ? `<img src="${it.img}" alt="${escapeHtml(it.title)}" loading="lazy">` : slotSvg(it.svg)}
+          <img src="${it.img}" alt="${escapeHtml(it.title)}" loading="lazy">
           <span class="gallery-thumb-tag">${escapeHtml(it.label)}</span>
         </div>
         <div class="gallery-caption">

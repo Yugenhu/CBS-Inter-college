@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fee Structure | CBS Inter College</title>
-<meta name="description" content="Class-wise fee structure schedule layout for Chandra Bhan Singh Inter College. Official fees are confirmed directly by the school office.">
+<meta name="description" content="Class-wise demo fee structure for Chandra Bhan Singh Inter College. Official fees must be confirmed with the school office.">
 <meta name="theme-color" content="#123D35">
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/fees">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
@@ -23,17 +23,17 @@
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/academics">Academics</a><span aria-hidden="true">/</span><span aria-current="page">Fee Structure</span></nav>
       <div class="page-intro-grid">
         <h1>Fee <em>structure.</em></h1>
-        <p>Session-wise fee schedule table prepared for official figures from Chandra Bhan Singh Inter College.</p>
+        <p>Session-wise class fee table showing illustrative demo figures pending official confirmation.</p>
       </div>
     </div>
   </section>
 
-  <!-- Module 08: Fee Structure -->
+  <!-- Module 08: Fee Structure (Demo Figures — Clearly Marked) -->
   <section class="section">
     <div class="wrap stack-lg">
       <div class="callout callout-preview">
         <span class="callout-icon" aria-hidden="true">i</span>
-        <div><strong>Official Fee Figures Pending:</strong> No fee amounts are invented or published. Please contact the school office at <a href="tel:+919838280008" style="text-decoration:underline;font-weight:700">+91 98382 80008</a> for confirmed class-wise tuition and admission fees.</div>
+        <div><strong>Demo Sample Figures Only:</strong> Amounts below are illustrative placeholders for preview. Always confirm official fee details directly with the school office at <a href="tel:+919838280008" style="text-decoration:underline;font-weight:700">+91 98382 80008</a>.</div>
       </div>
 
       <div class="row-between">
@@ -41,10 +41,10 @@
           <label for="sessionSelect" style="font-weight:700;font-size:14px">Academic Session:</label>
           <select id="sessionSelect" style="min-height:44px;padding:8px 14px;border:1px solid var(--cbs-line-strong);border-radius:var(--radius-sm);background:#fff">
             <option value="2026–27">2026–27</option>
-            <option value="2027–28">2027–28 (Upcoming)</option>
+            <option value="2027–28">2027–28 (Demo Projection)</option>
           </select>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" id="feePdfBtn">Download fee schedule PDF (Pending)</button>
+        <button type="button" class="btn btn-outline btn-sm" id="feePrintBtn">Print fee schedule preview</button>
       </div>
 
       <div class="table-wrap">
@@ -53,10 +53,10 @@
             <tr>
               <th>Class Group</th>
               <th>Session</th>
-              <th>Admission Fee</th>
-              <th>Monthly Tuition</th>
-              <th>Annual / Exam Fee</th>
-              <th>Status</th>
+              <th class="num">Admission Fee</th>
+              <th class="num">Monthly Tuition</th>
+              <th class="num">Annual / Exam Fee</th>
+              <th>Label</th>
             </tr>
           </thead>
           <tbody id="feeTableBody"></tbody>
@@ -64,9 +64,9 @@
       </div>
 
       <div class="grid-3">
-        <div class="card stack-sm"><h3 style="margin:0;font-size:17px">Fee Category Breakdown</h3><p class="muted" style="margin:0;font-size:14px">Once confirmed, tuition, examination, lab (where applicable) and transport fees will appear separately.</p></div>
-        <div class="card stack-sm"><h3 style="margin:0;font-size:17px">Office Verification</h3><p class="muted" style="margin:0;font-size:14px">Official fee receipts are issued directly by the CBS Inter College school office.</p></div>
-        <div class="card stack-sm"><h3 style="margin:0;font-size:17px">Admissions Enquiry</h3><p class="muted" style="margin:0;font-size:14px">Ask about current class availability and fee details on WhatsApp.</p><a href="/admissions" class="btn btn-gold btn-sm" style="justify-self:start">Enquire now →</a></div>
+        <div class="card stack-sm"><h3 style="margin:0;font-size:17px">Payment Schedule</h3><p class="muted" style="margin:0;font-size:14px">Demo note: Tuition is illustrative monthly pricing; quarterly &amp; annual options are confirmed by the school office.</p></div>
+        <div class="card stack-sm"><h3 style="margin:0;font-size:17px">Office Verification</h3><p class="muted" style="margin:0;font-size:14px">Official receipts are issued strictly by the CBS Inter College office — no online payments are collected on this website.</p></div>
+        <div class="card stack-sm"><h3 style="margin:0;font-size:17px">Admissions Enquiry</h3><p class="muted" style="margin:0;font-size:14px">Ask about current class availability and exact fee details on WhatsApp.</p><a href="/admissions" class="btn btn-gold btn-sm" style="justify-self:start">Enquire now →</a></div>
       </div>
     </div>
   </section>
@@ -74,29 +74,45 @@
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
-  import { showToast } from '/assets/js/components/ui.js';
-  import { escapeHtml } from '/assets/js/utils/validate.js';
+  import { escapeHtml, formatCurrency } from '/assets/js/utils/validate.js';
   initPublicShell('fees');
 
-  const GROUPS = ['Playway / Nursery', 'Classes I – V', 'Classes VI – VIII', 'Classes IX – X (UP Board)', 'Classes XI – XII (Science)', 'Classes XI – XII (Arts)'];
+  const FEES = {
+    '2026–27': [
+      { group: 'Playway / Nursery', adm: 1200, monthly: 650, annual: 1500 },
+      { group: 'Classes I – V', adm: 1500, monthly: 800, annual: 1800 },
+      { group: 'Classes VI – VIII', adm: 1800, monthly: 950, annual: 2200 },
+      { group: 'Classes IX – X (UP Board)', adm: 2200, monthly: 1200, annual: 2800 },
+      { group: 'Classes XI – XII (Science)', adm: 2800, monthly: 1650, annual: 3600 },
+      { group: 'Classes XI – XII (Arts)', adm: 2500, monthly: 1350, annual: 3000 }
+    ],
+    '2027–28': [
+      { group: 'Playway / Nursery', adm: 1300, monthly: 700, annual: 1600 },
+      { group: 'Classes I – V', adm: 1600, monthly: 850, annual: 1950 },
+      { group: 'Classes VI – VIII', adm: 1950, monthly: 1000, annual: 2400 },
+      { group: 'Classes IX – X (UP Board)', adm: 2400, monthly: 1300, annual: 3000 },
+      { group: 'Classes XI – XII (Science)', adm: 3000, monthly: 1750, annual: 3900 },
+      { group: 'Classes XI – XII (Arts)', adm: 2700, monthly: 1450, annual: 3200 }
+    ]
+  };
+
   const sel = document.getElementById('sessionSelect');
   const tbody = document.getElementById('feeTableBody');
-
   function render() {
     const sess = sel.value;
-    tbody.innerHTML = GROUPS.map(g => `
+    tbody.innerHTML = FEES[sess].map(r => `
       <tr>
-        <td><strong>${escapeHtml(g)}</strong></td>
+        <td><strong>${escapeHtml(r.group)}</strong></td>
         <td>${escapeHtml(sess)}</td>
-        <td>Awaiting school data</td>
-        <td>Awaiting school data</td>
-        <td>Awaiting school data</td>
-        <td><span class="badge badge-warning">Pending Confirmation</span></td>
+        <td class="num">${formatCurrency(r.adm)}</td>
+        <td class="num">${formatCurrency(r.monthly)}</td>
+        <td class="num">${formatCurrency(r.annual)}</td>
+        <td><span class="badge badge-gold badge-plain">Demo Estimate</span></td>
       </tr>
     `).join('');
   }
   sel.addEventListener('change', render);
-  document.getElementById('feePdfBtn').addEventListener('click', () => showToast('Verified fee schedule PDF has not been uploaded by the school yet.', 'warning'));
+  document.getElementById('feePrintBtn').addEventListener('click', () => window.print());
   render();
 </script>
 </body>
