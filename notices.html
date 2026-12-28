@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notice Board | CBS Inter College</title>
+<meta name="description" content="Official announcements, examination schedules, holiday notices and downloadable circulars for Chandra Bhan Singh Inter College.">
+<meta name="theme-color" content="#123D35">
+<link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/notices">
+<link rel="icon" href="/assets/cbs-crest.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/layout.css">
+<link rel="stylesheet" href="/assets/css/public.css">
+</head>
+<body data-page="notices">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"></header>
+<main id="main">
+  <section class="page-intro">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Notice Board</span></nav>
+      <div class="page-intro-grid">
+        <h1>Notices &amp; <em>circulars.</em></h1>
+        <p>Latest announcements, pinned updates, examination schedules, holiday notices and searchable archive.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Module 04: Notice Board -->
+  <section class="section">
+    <div class="wrap stack-lg">
+      <div class="callout callout-preview">
+        <span class="callout-icon" aria-hidden="true">i</span>
+        <div><strong>Preview Mode:</strong> Items below are clearly labeled <em>Sample Preview</em> entries demonstrating pinned, important, PDF-attached and archived notice cards. No fabricated announcement is presented as an official school circular.</div>
+      </div>
+
+      <div class="row-between">
+        <div class="chip-group" id="noticeCats" role="group" aria-label="Filter notices by category">
+          <button type="button" class="chip active" data-cat="All" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-cat="General" aria-pressed="false">General</button>
+          <button type="button" class="chip" data-cat="Examinations" aria-pressed="false">Examinations</button>
+          <button type="button" class="chip" data-cat="Holidays" aria-pressed="false">Holidays</button>
+          <button type="button" class="chip" data-cat="Admissions" aria-pressed="false">Admissions</button>
+        </div>
+        <label class="checkbox-row"><input type="checkbox" id="showArchived"> Include archived notices</label>
+      </div>
+
+      <div id="noticeList" class="notice-list" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+<footer class="footer" id="site-footer"></footer>
+<script type="module">
+  import { initPublicShell } from '/assets/js/components/shell.js';
+  import { mockService } from '/assets/js/services/mock-adapter.js';
+  import { openModal, renderEmptyState, renderSkeletonCards, showToast } from '/assets/js/components/ui.js';
+  import { escapeHtml, formatDate } from '/assets/js/utils/validate.js';
+  initPublicShell('notices');
+
+  let activeCat = 'All';
+  const listEl = document.getElementById('noticeList');
+  const archivedToggle = document.getElementById('showArchived');
+
+  function monthShort(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { month: 'short' }); }
+  function dayNum(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit' }); }
+
+  function openNoticeDetail(n) {
+    openModal({
+      title: n.title,
+      bodyHtml: `
+        <div class="stack-sm">
+          <div class="row-wrap">
+            <span class="badge badge-gold badge-plain">${escapeHtml(n.category)}</span>
+            ${n.pinned ? '<span class="badge badge-info">Pinned</span>' : ''}
+            ${n.important ? '<span class="badge badge-danger">Important</span>' : ''}
+            <span class="muted" style="font-size:13px">Date: ${escapeHtml(formatDate(n.date))}</span>
+          </div>
+          <p style="margin:6px 0">${escapeHtml(n.body)}</p>
+          ${n.hasPdf ? `<div class="callout callout-info"><span class="callout-icon">📄</span><div><strong>Attachment slot:</strong> ${escapeHtml(n.pdfName)}<br><span style="font-size:12px">Official PDF storage activates in Stage B.</span></div></div>` : ''}
+        </div>
+      `,
+      footerHtml: `
+        ${n.hasPdf ? `<button type="button" class="btn btn-outline" id="simPdfBtn">Download preview info</button>` : ''}
+        <button type="button" class="btn btn-primary" data-modal-close>Close</button>
+      `,
+      onMount(el) {
+        el.querySelector('#simPdfBtn')?.addEventListener('click', () => showToast('No real PDF uploaded in Stage A preview.', 'warning'));
+      }
+    });
+  }
+
+  async function load() {
+    listEl.innerHTML = renderSkeletonCards(2);
+    const items = await mockService.listNotices({ category: activeCat, includeArchived: archivedToggle.checked });
+    if (!items.length) {
+      listEl.innerHTML = renderEmptyState({ icon: '📋', title: 'No notices in this category', message: 'Try selecting another category or including archived notices.' });
+      return;
+    }
+    const sorted = [...items].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    listEl.innerHTML = sorted.map(n => `
+      <article class="notice-card ${n.pinned ? 'pinned' : ''} ${n.important ? 'important' : ''}">
+        <div class="notice-date"><strong>${dayNum(n.date)}</strong><span>${monthShort(n.date)}</span></div>
+        <div class="notice-body">
+          <div class="row-wrap" style="gap:6px">
+            <span class="badge badge-green badge-plain">${escapeHtml(n.category)}</span>
+            ${n.pinned ? '<span class="badge badge-gold">Pinned</span>' : ''}
+            ${n.important ? '<span class="badge badge-danger">Important</span>' : ''}
+            ${n.archived ? '<span class="badge badge-neutral">Archived</span>' : ''}
+            ${n.hasPdf ? '<span class="badge badge-info badge-plain">PDF Slot</span>' : ''}
+          </div>
+          <h3>${escapeHtml(n.title)}</h3>
+          <p>${escapeHtml(n.summary)}</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm notice-action" data-notice-id="${n.id}">Read notice →</button>
+      </article>
+    `).join('');
+
+    listEl.querySelectorAll('[data-notice-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const found = items.find(x => x.id === btn.dataset.noticeId);
+        if (found) openNoticeDetail(found);
+      });
+    });
+
+    // Direct URL detail support (?id=...)
+    const qId = new URLSearchParams(location.search).get('id');
+    if (qId) {
+      const target = items.find(x => x.id === qId);
+      if (target) openNoticeDetail(target);
+    }
+  }
+
+  document.getElementById('noticeCats').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    activeCat = btn.dataset.cat;
+    document.querySelectorAll('#noticeCats .chip').forEach(c => {
+      const on = c === btn;
+      c.classList.toggle('active', on);
+      c.setAttribute('aria-pressed', String(on));
+    });
+    load();
+  });
+  archivedToggle.addEventListener('change', load);
+  load();
+</script>
+</body>
+</html>

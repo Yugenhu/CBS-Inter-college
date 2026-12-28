@@ -1,0 +1,125 @@
+/* ==========================================================================
+   CBS Inter College — Global Design Tokens
+   Brand Identity: Deep Green #123D35 · Cream #F5F1EA · Gold #E5BD63 · White #FFFFFF
+   ========================================================================== */
+
+:root {
+  /* Brand Palette */
+  --cbs-green-950: #0a241f;
+  --cbs-green-900: #123d35; /* Primary Deep Green */
+  --cbs-green-800: #195146;
+  --cbs-green-700: #216658;
+  --cbs-green-600: #2f7a6a;
+  --cbs-green-100: #e3edea;
+  --cbs-green-50: #f1f6f4;
+
+  --cbs-cream: #f5f1ea; /* Primary Cream */
+  --cbs-cream-dark: #ebe4d8;
+  --cbs-cream-deep: #dfd5c5;
+
+  --cbs-gold: #e5bd63; /* Primary Gold */
+  --cbs-gold-dark: #b88a24;
+  --cbs-gold-ink: #73530d;
+  --cbs-gold-soft: #f9efd6;
+  --cbs-gold-tint: rgba(229, 189, 99, 0.22);
+
+  --cbs-white: #ffffff;
+  --cbs-ink: #123d35;
+  --cbs-text: #1c2c28;
+  --cbs-muted: #4d6157;
+  --cbs-subtle: #64766d;
+
+  /* Semantic Borders & Lines */
+  --cbs-line: rgba(18, 61, 53, 0.16);
+  --cbs-line-strong: rgba(18, 61, 53, 0.32);
+  --cbs-line-light: rgba(255, 255, 255, 0.2);
+
+  /* Semantic Status */
+  --cbs-success: #166534;
+  --cbs-success-bg: #dcfce7;
+  --cbs-warning: #854d0e;
+  --cbs-warning-bg: #fef9c3;
+  --cbs-danger: #991b1b;
+  --cbs-danger-bg: #fee2e2;
+  --cbs-info: #1e40af;
+  --cbs-info-bg: #dbeafe;
+  --cbs-neutral: #374151;
+  --cbs-neutral-bg: #f3f4f6;
+
+  /* Typography */
+  --font-sans: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, -apple-system, Arial, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-hero: "Plus Jakarta Sans", "Bricolage Grotesque", Arial, sans-serif;
+  --font-hindi: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.25rem;     /* 20px */
+  --text-2xl: 1.5rem;     /* 24px */
+  --text-3xl: 1.875rem;   /* 30px */
+  --text-4xl: 2.25rem;    /* 36px */
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Layout */
+  --container-max: 1320px;
+  --container-narrow: 920px;
+  --gutter: clamp(18px, 4vw, 56px);
+  --header-h: 78px;
+  --sidebar-w: 268px;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(18, 61, 53, 0.06);
+  --shadow-sm: 0 2px 8px rgba(18, 61, 53, 0.08);
+  --shadow-md: 0 8px 24px rgba(18, 61, 53, 0.1);
+  --shadow-lg: 0 18px 48px rgba(18, 61, 53, 0.16);
+
+  /* Focus Ring */
+  --focus-ring: 0 0 0 3px rgba(184, 138, 36, 0.55);
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-header: 50;
+  --z-dropdown: 60;
+  --z-drawer: 80;
+  --z-modal: 100;
+  --z-toast: 120;
+  --z-intro: 1000;
+
+  /* Legacy alias variables (compatibility with existing CSS/pages) */
+  --ink: var(--cbs-green-900);
+  --dark: var(--cbs-green-900);
+  --paper: var(--cbs-cream);
+  --gold: var(--cbs-gold);
+  --muted: var(--cbs-muted);
+  --line: var(--cbs-line);
+  --shade: var(--cbs-cream-dark);
+  --serif: var(--font-serif);
+  --sans: var(--font-sans);
+  --hindi: var(--font-hindi);
+  --container: var(--container-max);
+}

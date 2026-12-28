@@ -1,0 +1,600 @@
+/* ==========================================================================
+   CBS Inter College — ERP SaaS Dashboard System (Stage A Preview)
+   ========================================================================== */
+
+body.erp-body {
+  background: #f3f5f3;
+  color: var(--cbs-text);
+}
+
+.erp-shell {
+  display: flex;
+  min-height: 100svh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+/* Sidebar */
+.erp-sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--cbs-green-900);
+  color: var(--cbs-cream);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: var(--z-drawer);
+  transition: transform 0.24s ease;
+  overflow-y: auto;
+}
+
+.erp-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  min-height: 70px;
+}
+
+.erp-sidebar-brand img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.erp-sidebar-brand strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.15;
+  color: var(--cbs-white);
+}
+
+.erp-sidebar-brand span {
+  display: block;
+  font-size: 11px;
+  color: var(--cbs-gold);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.erp-nav {
+  flex: 1;
+  padding: 14px 12px;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+.erp-nav-label {
+  padding: 12px 12px 4px;
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgba(245, 241, 234, 0.58);
+}
+
+.erp-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: rgba(245, 241, 234, 0.88);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.erp-nav-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--cbs-white);
+}
+
+.erp-nav-item.active, .erp-nav-item[aria-current="page"] {
+  background: var(--cbs-gold);
+  color: var(--cbs-green-900);
+  font-weight: 750;
+}
+
+.erp-nav-ico {
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+  font-size: 15px;
+  filter: grayscale(1) brightness(1.35);
+}
+
+.erp-nav-item.active .erp-nav-ico {
+  filter: grayscale(1) brightness(0.2);
+}
+
+.erp-nav-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 750;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.erp-nav-item.active .erp-nav-count {
+  background: rgba(18, 61, 53, 0.16);
+}
+
+.erp-sidebar-foot {
+  padding: 14px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  color: rgba(245, 241, 234, 0.72);
+  display: grid;
+  gap: 8px;
+}
+
+.erp-sidebar-foot a {
+  color: var(--cbs-gold);
+  font-weight: 650;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.erp-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 36, 31, 0.55);
+  z-index: calc(var(--z-drawer) - 1);
+  display: none;
+}
+
+.erp-scrim.open {
+  display: block;
+}
+
+/* Main Workspace */
+.erp-main {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+/* Stage A Preview Banner */
+.erp-preview-banner {
+  background: var(--cbs-gold-soft);
+  border-bottom: 1px solid rgba(184, 138, 36, 0.45);
+  color: #4f3808;
+  padding: 9px 24px;
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.erp-preview-banner strong { font-weight: 800; }
+
+/* Topbar */
+.erp-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--cbs-white);
+  border-bottom: 1px solid var(--cbs-line);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 66px;
+}
+
+.erp-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.erp-menu-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--cbs-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--cbs-white);
+  color: var(--cbs-ink);
+  place-items: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.erp-crumb {
+  font-size: 13px;
+  color: var(--cbs-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.erp-crumb strong { color: var(--cbs-ink); }
+
+.erp-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.erp-icon-btn {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--cbs-line);
+  border-radius: var(--radius-sm);
+  background: var(--cbs-white);
+  color: var(--cbs-ink);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+
+.erp-icon-btn:hover { background: var(--cbs-cream); }
+
+.erp-dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cbs-danger);
+}
+
+.erp-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid var(--cbs-line);
+  border-radius: var(--radius-full);
+  background: var(--cbs-white);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.erp-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cbs-green-900);
+  color: var(--cbs-gold);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.erp-popover-wrap { position: relative; }
+
+.erp-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(320px, calc(100vw - 24px));
+  background: var(--cbs-white);
+  border: 1px solid var(--cbs-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 12px;
+  z-index: var(--z-dropdown);
+  display: none;
+}
+
+.erp-popover.open { display: grid; gap: 8px; }
+
+.erp-notif-item {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--cbs-cream);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.erp-notif-item time { display: block; font-size: 11px; color: var(--cbs-muted); margin-top: 3px; }
+
+/* Content Area */
+.erp-content {
+  padding: 24px;
+  display: grid;
+  gap: 22px;
+  max-width: 1400px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.erp-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.erp-page-head h1 {
+  margin: 0;
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--cbs-ink);
+}
+
+.erp-page-head p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--cbs-muted);
+}
+
+/* KPI Stat Cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.kpi-card {
+  background: var(--cbs-white);
+  border: 1px solid var(--cbs-line);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--cbs-muted);
+}
+
+.kpi-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--cbs-green-50);
+  color: var(--cbs-green-900);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  filter: grayscale(1) contrast(1.1);
+}
+
+.kpi-val {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--cbs-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.kpi-sub {
+  font-size: 12px;
+  color: var(--cbs-subtle);
+}
+
+@media (max-width: 1120px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Panel Card */
+.panel {
+  background: var(--cbs-white);
+  border: 1px solid var(--cbs-line);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  min-width: 0;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.panel-head h2, .panel-head h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+  color: var(--cbs-ink);
+}
+
+.chart-box {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Attendance Toggle Pills */
+.att-toggle {
+  display: inline-flex;
+  border: 1px solid var(--cbs-line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.att-toggle button {
+  min-width: 44px;
+  min-height: 38px;
+  padding: 4px 10px;
+  border: 0;
+  border-right: 1px solid var(--cbs-line);
+  background: var(--cbs-white);
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--cbs-muted);
+}
+
+.att-toggle button:last-child { border-right: 0; }
+.att-toggle button.is-present { background: var(--cbs-success); color: #fff; }
+.att-toggle button.is-absent  { background: var(--cbs-danger); color: #fff; }
+.att-toggle button.is-leave   { background: var(--cbs-warning); color: #fff; }
+
+/* Timetable Grid */
+.tt-grid {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  font-size: 13px;
+}
+
+.tt-grid th, .tt-grid td {
+  border: 1px solid var(--cbs-line);
+  padding: 10px;
+  vertical-align: top;
+}
+
+.tt-grid th {
+  background: var(--cbs-green-900);
+  color: var(--cbs-cream);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.tt-slot {
+  background: var(--cbs-green-50);
+  border-radius: var(--radius-xs);
+  padding: 6px 8px;
+}
+
+.tt-slot strong { display: block; font-size: 13px; color: var(--cbs-ink); }
+.tt-slot span { display: block; font-size: 11px; color: var(--cbs-muted); }
+
+.tt-break td {
+  background: var(--cbs-gold-soft);
+  color: var(--cbs-gold-ink);
+  font-weight: 750;
+  text-align: center;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.tt-conflict {
+  background: var(--cbs-danger-bg);
+  border: 1px solid var(--cbs-danger);
+  border-radius: var(--radius-xs);
+  padding: 6px 8px;
+  color: var(--cbs-danger);
+}
+
+/* Mobile Responsive ERP */
+@media (max-width: 980px) {
+  .erp-sidebar {
+    transform: translateX(-100%);
+  }
+  .erp-sidebar.open {
+    transform: translateX(0);
+    box-shadow: var(--shadow-lg);
+  }
+  .erp-main {
+    margin-left: 0;
+  }
+  .erp-menu-btn {
+    display: grid;
+  }
+  .erp-topbar {
+    padding: 10px 16px;
+  }
+  .erp-content {
+    padding: 16px;
+  }
+  .erp-preview-banner {
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+  .erp-role-switch {
+    width: 100%;
+  }
+  .erp-profile-name {
+    display: none;
+  }
+  .erp-crumb a,
+  .erp-crumb span {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .erp-crumb > a,
+  .erp-crumb > span {
+    display: none;
+  }
+  .erp-topbar-right {
+    gap: 6px;
+  }
+  .erp-profile-btn {
+    padding: 4px 6px;
+  }
+  .erp-page-head h1 {
+    font-size: 21px;
+  }
+  .erp-page-head p {
+    font-size: 13px;
+  }
+}
+
+.erp-role-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.erp-role-switch a {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(115, 83, 13, 0.35);
+  background: rgba(255, 255, 255, 0.6);
+  color: #4f3808;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.erp-role-switch a.current {
+  background: var(--cbs-green-900);
+  color: var(--cbs-cream);
+  border-color: var(--cbs-green-900);
+}
