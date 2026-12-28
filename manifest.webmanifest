@@ -1,0 +1,32 @@
+{
+  "name": "Chandra Bhan Singh Inter College",
+  "short_name": "CBS College",
+  "description": "Official digital platform preview for Chandra Bhan Singh Inter College, Itbahra, Gaur, Basti, Uttar Pradesh.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5F1EA",
+  "theme_color": "#123D35",
+  "categories": ["education"],
+  "icons": [
+    {
+      "src": "/assets/cbs-crest.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/cbs-crest.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
