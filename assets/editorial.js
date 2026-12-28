@@ -1,6 +1,12 @@
 (()=>{
 "use strict";
 document.documentElement.classList.add('js');
+const splash=document.querySelector('.site-intro');
+if(splash&&document.documentElement.classList.contains('show-cbs-intro')){
+ const finish=()=>{document.documentElement.classList.remove('show-cbs-intro');splash.hidden=true};
+ splash.addEventListener('animationend',e=>{if(e.target===splash)finish()});
+ window.setTimeout(finish,1200);
+}
 if(document.body.dataset.page==='home'){const legacy={about:'about.html',academics:'academics.html',journey:'academics.html#journey',campus:'campus.html',disclosure:'disclosure.html',admissions:'admissions.html',contact:'contact.html'};const next=legacy[location.hash.slice(1)];if(next)location.replace(next);}
 const $=s=>document.querySelector(s), toggle=$('#menuToggle'), menu=$('#mobileMenu'), header=$('.site-header'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const links=[...menu.querySelectorAll('.menu-links a')], desktop=matchMedia('(min-width:1050px)');
@@ -25,25 +31,6 @@ function showStage(i){current=(i+stages.length)%stages.length;const s=stages[cur
 nodes.forEach(n=>n.addEventListener('click',()=>showStage(Number(n.dataset.stage))));$('#stagePrev').addEventListener('click',()=>showStage(current-1));$('#stageNext').addEventListener('click',()=>showStage(current+1));let start=null;wheel.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;start={x:e.clientX,y:e.clientY,id:e.pointerId};wheel.setPointerCapture(e.pointerId)});wheel.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))showStage(current+(dx<0?1:-1));start=null});wheel.addEventListener('pointercancel',()=>start=null);wheel.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();showStage(current+(e.key==='ArrowRight'?1:-1));nodes[current].focus()}});
 }
 
-const video=$('#heroVideo'), motion=$('#motion');
-if(video&&motion){
- let pausedByUser=false;
- function syncControl(){motion.setAttribute('aria-label',video.paused?'Play campus video':'Pause campus video');motion.querySelector('span').textContent=video.paused?'▶':'Ⅱ';}
- async function startVideo(){
-  if(reduced.matches||pausedByUser)return;
-  if(!video.getAttribute('src'))video.src=video.dataset.src;
-  video.muted=true;
-  try{await video.play();if(!reduced.matches)motion.hidden=false;}catch{motion.hidden=false;}
-  syncControl();
- }
- function updateMotion(){
-  if(reduced.matches){video.pause();video.removeAttribute('src');video.load();motion.hidden=true;}
-  else startVideo();
- }
- motion.addEventListener('click',()=>{if(video.paused){pausedByUser=false;startVideo();}else{pausedByUser=true;video.pause();}syncControl();});
- video.addEventListener('play',syncControl);video.addEventListener('pause',syncControl);
- reduced.addEventListener('change',updateMotion);updateMotion();
-}
-
 var form=document.getElementById('admissionForm'),status=document.getElementById('formStatus');if(form&&status)form.addEventListener('submit',function(e){e.preventDefault();if(!form.reportValidity())return;var student=document.getElementById('student').value.trim(),klass=document.getElementById('class').value,phone=document.getElementById('phone').value.trim().replace(/[^0-9]/g,'');if(!student||!klass||phone.length<10||phone.length>13){status.textContent='Please check the name, class and mobile number.';return}var msg='Hello CBS Inter College, I would like admission information.%0AStudent: '+encodeURIComponent(student)+'%0AClass: '+encodeURIComponent(klass)+'%0AParent mobile: '+encodeURIComponent(phone)+'%0APlease share fees, availability and admission details.';status.textContent='Opening WhatsApp. Please press Send there to submit your enquiry.';var url='https://wa.me/919838280008?text='+msg;var win=window.open(url,'_blank','noopener,noreferrer');if(!win){status.innerHTML='Please open <a style="text-decoration:underline" href="'+url+'" target="_blank" rel="noopener">the WhatsApp enquiry link</a>.'}});
 })();
+
