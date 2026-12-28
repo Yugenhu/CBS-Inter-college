@@ -16,3 +16,8 @@
 
 .section-head h2 em,.admission h2 em{font:italic 400 1.13em/.92 var(--serif);letter-spacing:-.035em}.admission h2 em{display:inline;background:linear-gradient(transparent 76%,#f6f2e990 76%,#f6f2e990 92%,transparent 92%)}
 .welcome:before,.intro:before,.journey:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.09;background-image:radial-gradient(#203d35 0.35px,transparent 0.55px),radial-gradient(#8b7240 0.4px,transparent 0.7px);background-size:4px 4px,7px 7px;background-position:0 0,1px 3px}.intro,.journey{position:relative}.welcome>.wrap,.intro>.wrap,.journey>.wrap{position:relative}
+
+/* Final live-device refinements */
+.hero-copy h1{letter-spacing:-.055em}.wheel-center b{letter-spacing:-.035em}
+@media(min-width:701px) and (max-height:850px){.menu-inner{padding:98px 0 24px}.menu-links a{font-size:clamp(30px,3.6vw,55px);padding:10px 0}}
+@media(max-width:700px){.menu-inner{grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;min-height:0;padding-bottom:28px}.menu-links a{font-size:clamp(27px,7.4vw,40px);padding:10px 0}.menu-inner aside{border-top:1px solid #f6f2e935;padding:16px 0;font-size:13px}.menu-inner aside p{max-width:290px}.menu-inner aside a{display:inline-block}.hero-copy h1{letter-spacing:-.055em}}
