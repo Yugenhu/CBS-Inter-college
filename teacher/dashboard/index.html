@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teacher Dashboard (Preview) | CBS Inter College</title>
+<title>Teacher Dashboard | CBS Inter College</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#123D35">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
@@ -13,57 +13,96 @@
 <link rel="stylesheet" href="/assets/css/erp.css">
 </head>
 <body>
-<div id="erpRoot"></div>
+<div id="erpRoot"><div style="min-height:100svh;display:grid;place-items:center;padding:24px"><p class="muted">Verifying staff session...</p></div></div>
 <script type="module">
-  import { mountErpShell } from '/assets/js/components/erp-shell.js';
-  import { renderAttendanceView, renderHomeworkView, renderTimetableView, renderExamsView, renderSimpleTablePanel } from '/assets/js/modules/erp-views.js';
-  import { showToast } from '/assets/js/components/ui.js';
+  import { requireApprovedTeacherOrRedirect, getSupabase, signOutAndRedirect } from '/assets/js/services/supabase-client.js';
+  import { mountAdminShell } from '/assets/js/components/admin-shell.js';
+  import { renderEmptyState, statusBadgeClass, showToast } from '/assets/js/components/ui.js';
+  import { escapeHtml, formatDate } from '/assets/js/utils/validate.js';
 
-  const navItems = [
-    { group: 'Workspace' },
-    { id: 'overview', icon: '▦', label: 'My Classes' },
-    { id: 'attendance', icon: '✓', label: 'Class Attendance' },
-    { id: 'homework', icon: '📝', label: 'Homework & Submissions' },
-    { id: 'timetable', icon: '🗓', label: 'My Timetable' },
-    { id: 'marks', icon: '📊', label: 'Marks Entry' },
-    { group: 'Communication' },
-    { id: 'announcements', icon: '📢', label: 'Class Announcements' },
-    { id: 'profile', icon: '👤', label: 'Teacher Profile' }
-  ];
+  const auth = await requireApprovedTeacherOrRedirect();
+  if (auth && auth.blocked) {
+    document.getElementById('erpRoot').innerHTML = `
+      <div style="min-height:100svh;display:grid;place-items:center;padding:24px">
+        <div class="card stack" style="max-width:460px;text-align:center">
+          <img src="/assets/cbs-crest.png" alt="CBS crest" width="52" height="52" style="margin:auto">
+          <h1 style="margin:0;font-size:22px">Awaiting Administrator Approval</h1>
+          <p class="muted" style="margin:0;font-size:14px">Your account does not currently have active staff access. Status: <strong>${escapeHtml(auth.application?.approval_status || 'pending')}</strong>.</p>
+          <button type="button" class="btn btn-primary" id="blkOutBtn">Sign Out</button>
+        </div>
+      </div>`;
+    document.getElementById('blkOutBtn').addEventListener('click', () => signOutAndRedirect('/teacher/login'));
+  } else if (auth) {
+    const sb = await getSupabase();
+    const { data: notifs } = await sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(8);
+    const name = auth.profile?.full_name || auth.user.email || 'Teacher';
+    const initials = name.split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase() || 'ST';
 
-  mountErpShell({
-    role: 'teacher',
-    roleTitle: 'Teacher Portal',
-    userLabel: 'Faculty Demo [Preview]',
-    avatarText: 'TD',
-    navItems,
-    initialSection: 'overview',
-    onSectionChange(id, content) {
-      if (id === 'overview') {
-        content.innerHTML = `
-          <div class="erp-page-head"><div><h1>Teacher Dashboard</h1><p>Module 21 · Assigned classes, subjects &amp; daily classroom tools (Sample Preview)</p></div></div>
-          <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-top"><span>Assigned Classes</span><span class="kpi-ico">🏫</span></div><div class="kpi-val">3</div><div class="kpi-sub">Class 10-A, 11-Sci, 12-Sci</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Assigned Subjects</span><span class="kpi-ico">📘</span></div><div class="kpi-val">2</div><div class="kpi-sub">Mathematics &amp; Physics</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Pending Submissions</span><span class="kpi-ico">📝</span></div><div class="kpi-val">8</div><div class="kpi-sub">Sample assignments</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Classes Today</span><span class="kpi-ico">🗓</span></div><div class="kpi-val">4</div><div class="kpi-sub">Demo schedule</div></div>
-          </div>
-          ${renderSimpleTablePanel({ title: 'Assigned Class Groups', columns: ['Class & Section', 'Subject', 'Students (Sample)', 'Status'], rows: [['<strong>Class 10 – A</strong>', 'Mathematics', '32', '<span class="badge badge-success">Active</span>'], ['<strong>Class 11 – Science</strong>', 'Physics', '28', '<span class="badge badge-success">Active</span>'], ['<strong>Class 12 – Science</strong>', 'Physics', '26', '<span class="badge badge-success">Active</span>']] })}
-        `;
-      } else if (id === 'attendance') renderAttendanceView(content);
-      else if (id === 'homework') renderHomeworkView(content, { canCreate: true });
-      else if (id === 'timetable') renderTimetableView(content);
-      else if (id === 'marks') renderExamsView(content, { teacherMode: true });
-      else if (id === 'announcements') {
-        content.innerHTML = `<div class="erp-page-head"><div><h1>Class Announcements</h1><p>Post short updates for assigned classes (Simulated)</p></div></div>
-        <div class="panel stack" style="max-width:640px"><div class="field"><label for="clsAnn">Message to Class 10-A</label><textarea id="clsAnn" placeholder="e.g. Bring geometry set tomorrow."></textarea></div><button type="button" class="btn btn-primary btn-sm" style="justify-self:start" id="postAnnBtn">Post Announcement (Simulated)</button></div>`;
-        content.querySelector('#postAnnBtn').addEventListener('click', () => showToast('Announcement simulated in Stage A preview.', 'success'));
-      } else if (id === 'profile') {
-        content.innerHTML = `<div class="erp-page-head"><div><h1>Teacher Profile</h1><p>Fictional faculty profile preview</p></div></div>
-        <div class="panel" style="max-width:600px"><dl class="cert-meta-grid"><div><dt>Name</dt><dd>Faculty Demo A [Sample]</dd></div><div><dt>Department</dt><dd>Science</dd></div><div><dt>Qualification</dt><dd>M.Sc., B.Ed. (Demo)</dd></div><div><dt>Subjects</dt><dd>Physics, Mathematics</dd></div></dl></div>`;
+    const navItems = [
+      { group: 'Staff Workspace' },
+      { id: 'profile', ico: 'user', label: 'My Profile' },
+      { id: 'notices', ico: 'megaphone', label: 'School Announcements' },
+      { id: 'documents', ico: 'fileText', label: 'Authorized Documents' },
+      { id: 'enquiries', ico: 'inbox', label: 'Assigned Enquiries' },
+      { id: 'complaints', ico: 'flag', label: 'Assigned Grievances' },
+      { id: 'security', ico: 'key', label: 'Password Settings' }
+    ];
+
+    mountAdminShell({
+      roleTitle: 'Teacher / Staff',
+      userLabel: name,
+      avatarText: initials,
+      navItems,
+      initialSection: 'profile',
+      notifications: notifs || [],
+      onLogout: () => signOutAndRedirect('/teacher/login'),
+      async onSectionChange(id, c) {
+        if (id === 'profile') {
+          c.innerHTML = `<div class="erp-page-head"><div><h1>Welcome, ${escapeHtml(name)}</h1><p>Your staff profile and approved account status.</p></div></div>
+            <div class="panel" style="max-width:640px"><dl class="cert-meta-grid">
+              <div><dt>Full Name</dt><dd>${escapeHtml(name)}</dd></div>
+              <div><dt>Email</dt><dd>${escapeHtml(auth.user.email)}</dd></div>
+              <div><dt>Role</dt><dd>${escapeHtml(auth.profile?.roles?.label || 'Teacher')}</dd></div>
+              <div><dt>Status</dt><dd><span class="badge badge-success">Approved &amp; Active</span></dd></div>
+            </dl></div>`;
+        } else if (id === 'notices') {
+          const { data } = await sb.from('notices').select('*').eq('is_published', true).order('notice_date', { ascending: false });
+          c.innerHTML = `<div class="erp-page-head"><div><h1>School Announcements</h1></div></div>` + ((data||[]).length
+            ? `<div class="stack-sm">${data.map(n => `<div class="panel stack-sm"><div class="row-between"><strong>${escapeHtml(n.title)}</strong><span class="muted" style="font-size:12px">${escapeHtml(formatDate(n.notice_date))}</span></div><p class="muted" style="margin:0;font-size:14px">${escapeHtml(n.body)}</p></div>`).join('')}</div>`
+            : renderEmptyState({ title: 'No announcements', message: 'Published notices will appear here.' }));
+        } else if (id === 'documents') {
+          const { data } = await sb.from('documents').select('*').order('created_at', { ascending: false });
+          c.innerHTML = `<div class="erp-page-head"><div><h1>Authorized Documents</h1></div></div>` + ((data||[]).length
+            ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Title</th><th>Category</th><th>Visibility</th></tr></thead><tbody>${data.map(d => `<tr><td><strong>${escapeHtml(d.title)}</strong></td><td>${escapeHtml(d.category)}</td><td>${d.is_public?'Public':'Staff'}</td></tr>`).join('')}</tbody></table></div>`
+            : renderEmptyState({ title: 'No documents available', message: 'Authorized school PDFs will appear here.' }));
+        } else if (id === 'enquiries') {
+          const { data } = await sb.from('admission_applications').select('*').eq('assigned_to', auth.user.id).order('created_at', { ascending: false });
+          c.innerHTML = `<div class="erp-page-head"><div><h1>Assigned Enquiries</h1><p>Only enquiries explicitly assigned to you by the Administrator appear here.</p></div></div>` + ((data||[]).length
+            ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Ref</th><th>Class</th><th>Status</th></tr></thead><tbody>${data.map(r => `<tr><td><code>${escapeHtml(r.reference_no)}</code></td><td>${escapeHtml(r.applying_class)}</td><td><span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td></tr>`).join('')}</tbody></table></div>`
+            : renderEmptyState({ title: 'No enquiries assigned', message: 'You have no assigned admission enquiries right now.' }));
+        } else if (id === 'complaints') {
+          const { data } = await sb.from('complaints').select('*').eq('assigned_to', auth.user.id).order('created_at', { ascending: false });
+          c.innerHTML = `<div class="erp-page-head"><div><h1>Assigned Grievances</h1><p>Only grievances assigned to you are visible.</p></div></div>` + ((data||[]).length
+            ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Ref</th><th>Category</th><th>Status</th></tr></thead><tbody>${data.map(r => `<tr><td><code>${escapeHtml(r.reference_no)}</code></td><td>${escapeHtml(r.category)}</td><td><span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td></tr>`).join('')}</tbody></table></div>`
+            : renderEmptyState({ title: 'No grievances assigned', message: 'You have no assigned grievances right now.' }));
+        } else if (id === 'security') {
+          c.innerHTML = `<div class="erp-page-head"><div><h1>Password Settings</h1></div></div>
+            <div class="panel stack" style="max-width:480px">
+              <div class="field"><label for="np1">New Password (min 8 chars)</label><input id="np1" type="password" minlength="8"></div>
+              <div class="field"><label for="np2">Confirm Password</label><input id="np2" type="password"></div>
+              <button type="button" class="btn btn-primary" id="updPwdBtn">Update Password</button>
+            </div>`;
+          c.querySelector('#updPwdBtn').addEventListener('click', async () => {
+            const p1 = c.querySelector('#np1').value, p2 = c.querySelector('#np2').value;
+            if (p1.length < 8 || p1 !== p2) { showToast('Use at least 8 characters and match both fields.', 'danger'); return; }
+            const { error } = await sb.auth.updateUser({ password: p1 });
+            if (error) { showToast(error.message, 'danger'); return; }
+            showToast('Password updated successfully.', 'success');
+          });
+        }
       }
-    }
-  });
+    });
+  }
 </script>
 </body>
 </html>

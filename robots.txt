@@ -1,15 +1,17 @@
 User-agent: *
 Allow: /
 
-# Keep protected ERP previews, auth screens, and unverified routes out of search indexing
-Disallow: /principal/
+# Keep admin, teacher, auth, tracking, grievance and unverified routes out of search indexing
 Disallow: /admin/
 Disallow: /teacher/
 Disallow: /student/
 Disallow: /parent/
+Disallow: /principal/dashboard
+Disallow: /staff-access
 Disallow: /staff-login
 Disallow: /teacher-registration
 Disallow: /forgot-password
+Disallow: /admissions/track
 Disallow: /tc-verification
 Disallow: /complaints
 Disallow: /disclosure

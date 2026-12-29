@@ -2,120 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Principal Dashboard (Preview) | CBS Inter College</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#123D35">
-<link rel="icon" href="/assets/cbs-crest.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/tokens.css">
-<link rel="stylesheet" href="/assets/css/base.css">
-<link rel="stylesheet" href="/assets/css/erp.css">
+<title>Redirecting | CBS Inter College</title>
+<meta http-equiv="refresh" content="0; url=/principal">
+<script>location.replace('/principal');</script>
 </head>
-<body>
-<div id="erpRoot"></div>
-<script type="module">
-  import { mountErpShell } from '/assets/js/components/erp-shell.js';
-  import {
-    renderAttendanceView, renderExamsView, renderComplaintsView,
-    renderBarChart, renderDonutChart, renderSimpleTablePanel,
-    SAMPLE_ADMISSIONS, SAMPLE_NOTICES, SAMPLE_TEACHERS
-  } from '/assets/js/modules/erp-views.js';
-  import { statusBadgeClass, showToast } from '/assets/js/components/ui.js';
-  import { escapeHtml, formatDate } from '/assets/js/utils/validate.js';
-
-  const navItems = [
-    { group: 'Overview' },
-    { id: 'overview', icon: '▦', label: 'School Overview' },
-    { id: 'attendance', icon: '✓', label: 'Attendance Summary' },
-    { id: 'teachers', icon: '🎓', label: 'Teacher Attendance' },
-    { group: 'Academics' },
-    { id: 'exams', icon: '📊', label: 'Exams & Performance' },
-    { group: 'Governance' },
-    { id: 'admissions', icon: '✉', label: 'Admission Enquiries', count: SAMPLE_ADMISSIONS.length },
-    { id: 'approvals', icon: '☑', label: 'Important Approvals', count: 2 },
-    { id: 'complaints', icon: '⚑', label: 'Pending Complaints', count: 1 },
-    { id: 'notices', icon: '📢', label: 'Announcements' },
-    { id: 'reports', icon: '↓', label: 'Reports' }
-  ];
-
-  mountErpShell({
-    role: 'principal',
-    roleTitle: 'Principal Portal',
-    userLabel: 'Principal [Preview]',
-    avatarText: 'PR',
-    navItems,
-    initialSection: 'overview',
-    onSectionChange(id, content) {
-      if (id === 'overview') {
-        content.innerHTML = `
-          <div class="erp-page-head">
-            <div><h1>Principal Overview</h1><p>Module 19 · Fictional executive summary for Stage A review</p></div>
-            <button type="button" class="btn btn-primary btn-sm" id="repQuick">Export Summary (Demo)</button>
-          </div>
-          <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-top"><span>Student Attendance</span><span class="kpi-ico">✓</span></div><div class="kpi-val">91.4%</div><div class="kpi-sub">Sample school average</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Faculty Present</span><span class="kpi-ico">🎓</span></div><div class="kpi-val">4 / 5</div><div class="kpi-sub">Sample roster</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Admission Enquiries</span><span class="kpi-ico">✉</span></div><div class="kpi-val">3</div><div class="kpi-sub">Sample pipeline</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Pending Approvals</span><span class="kpi-ico">⚑</span></div><div class="kpi-val">2</div><div class="kpi-sub">Notices &amp; onboarding</div></div>
-          </div>
-          <div class="grid-2">
-            <div class="panel"><div class="panel-head"><h2>Attendance Trend (Sample %)</h2></div><div class="chart-box">${renderBarChart({ unit: '%', ariaLabel: 'Sample attendance chart', data: [{label:'Jul',value:88},{label:'Aug',value:90},{label:'Sep',value:89},{label:'Oct',value:93,highlight:true},{label:'Nov',value:91},{label:'Dec',value:91}] })}</div></div>
-            <div class="panel"><div class="panel-head"><h2>Enquiry Status Mix (Sample)</h2></div>${renderDonutChart({ centerLabel: '3', centerSub: 'Demo', ariaLabel: 'Sample enquiries distribution', segments: [{label:'New',value:1,color:'#1e40af'},{label:'Under Review',value:1,color:'#E5BD63'},{label:'Approved',value:1,color:'#123D35'}] })}</div>
-          </div>
-        `;
-        content.querySelector('#repQuick').addEventListener('click', () => showToast('Executive report generation connects in Stage B.', 'info'));
-      } else if (id === 'attendance') {
-        renderAttendanceView(content, { readOnly: true });
-      } else if (id === 'teachers') {
-        content.innerHTML = renderSimpleTablePanel({
-          title: 'Teacher Attendance Summary',
-          subtitle: 'Fictional faculty attendance status preview',
-          columns: ['Name', 'Department', 'Classes', 'Attendance'],
-          rows: SAMPLE_TEACHERS.map(t => [`<strong>${escapeHtml(t.name)}</strong>`, escapeHtml(t.dept), escapeHtml(t.classes), `<span class="badge ${statusBadgeClass(t.attendance)}">${escapeHtml(t.attendance)}</span>`])
-        });
-      } else if (id === 'exams') {
-        renderExamsView(content);
-      } else if (id === 'admissions') {
-        content.innerHTML = renderSimpleTablePanel({
-          title: 'Admission Enquiries',
-          subtitle: 'Sample admission pipeline (Stage A preview)',
-          columns: ['Ref', 'Student', 'Class', 'Parent', 'Date', 'Status'],
-          rows: SAMPLE_ADMISSIONS.map(a => [`<code>${escapeHtml(a.id)}</code>`, `<strong>${escapeHtml(a.student)}</strong>`, escapeHtml(a.class), escapeHtml(a.parent), escapeHtml(formatDate(a.date)), `<span class="badge ${statusBadgeClass(a.status)}">${escapeHtml(a.status)}</span>`])
-        });
-      } else if (id === 'approvals') {
-        content.innerHTML = renderSimpleTablePanel({
-          title: 'Important Approvals',
-          subtitle: 'Items awaiting Principal sign-off in Stage B',
-          columns: ['Item', 'Category', 'Submitted By', 'Status', 'Action'],
-          rows: [
-            ['<strong>Notice Draft: Winter Assembly</strong> [Sample]', 'Notice', 'Admin Office', '<span class="badge badge-warning">Pending</span>', '<button type="button" class="btn btn-primary btn-compact" data-app>Review</button>'],
-            ['<strong>Exam Result Publication Preview</strong> [Sample]', 'Academics', 'Exam Cell', '<span class="badge badge-warning">Pending</span>', '<button type="button" class="btn btn-primary btn-compact" data-app>Review</button>']
-          ]
-        });
-        content.querySelectorAll('[data-app]').forEach(b => b.addEventListener('click', () => showToast('Approval workflow simulated (no backend write).', 'success')));
-      } else if (id === 'complaints') {
-        renderComplaintsView(content, { adminMode: true });
-      } else if (id === 'notices') {
-        content.innerHTML = renderSimpleTablePanel({
-          title: 'School Announcements',
-          subtitle: 'Preview of notices queue',
-          columns: ['Title', 'Category', 'Date', 'Pinned'],
-          rows: SAMPLE_NOTICES.map(n => [`<strong>${escapeHtml(n.title)}</strong>`, escapeHtml(n.category), escapeHtml(formatDate(n.date)), n.pinned ? 'Yes' : 'No'])
-        });
-      } else if (id === 'reports') {
-        content.innerHTML = `
-          <div class="erp-page-head"><div><h1>Reports &amp; Downloads</h1><p>Executive report generators prepared for Stage B</p></div></div>
-          <div class="grid-3">
-            ${['Attendance Summary Report', 'Academic Performance Report', 'Admission Enquiry Pipeline', 'Fee Collection Summary', 'Grievance Resolution Log', 'Staff Attendance Sheet'].map(r => `
-              <div class="panel stack-sm"><h2 style="margin:0;font-size:17px">${escapeHtml(r)}</h2><p class="muted" style="margin:0;font-size:13px">PDF/CSV export slot backed by server-side queries in Stage B.</p><button type="button" class="btn btn-outline btn-sm" data-dl="${escapeHtml(r)}">Preview info</button></div>
-            `).join('')}
-          </div>
-        `;
-        content.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => showToast(`${b.dataset.dl} activates in Stage B.`, 'info')));
-      }
-    }
-  });
-</script>
+<body style="font-family:sans-serif;padding:40px;text-align:center">
+  <p>The separate Principal dashboard has been retired. Visit <a href="/principal">Principal's Message</a> or <a href="/admin/login">Administrator Login</a>.</p>
 </body>
 </html>

@@ -2,110 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Staff &amp; Portal Login | CBS Inter College</title>
-<meta name="description" content="Branded login interface preview for Chandra Bhan Singh Inter College ERP portals. No production authentication active in Stage A.">
+<meta http-equiv="refresh" content="0; url=/staff-access">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#123D35">
-<link rel="icon" href="/assets/cbs-crest.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/tokens.css">
-<link rel="stylesheet" href="/assets/css/base.css">
-<link rel="stylesheet" href="/assets/css/layout.css">
-<link rel="stylesheet" href="/assets/css/public.css">
+<title>Redirecting to Staff Access | CBS Inter College</title>
+<script>location.replace('/staff-access');</script>
 </head>
-<body>
-<div class="auth-page">
-  <aside class="auth-brand-panel">
-    <a href="/" class="brand" style="color:var(--cbs-cream)">
-      <img src="/assets/cbs-crest.png" alt="CBS crest" width="48" height="48" class="crest school-crest">
-      <span class="brandname" style="color:var(--cbs-cream)">Chandra Bhan Singh<br>Inter College<small style="color:var(--cbs-gold)">Itbahra · Gaur · Basti</small></span>
-    </a>
-    <div>
-      <span class="eyebrow" style="color:var(--cbs-gold)">Module 14 · Digital ERP Access</span>
-      <h1>One campus. <em>Every role connected.</em></h1>
-      <p>Branded sign-in experience prepared for Supabase Auth and Row Level Security in Stage B. No real credentials are accepted or stored during Stage A.</p>
-    </div>
-    <a href="/" style="color:var(--cbs-gold);font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center">← Return to public website</a>
-  </aside>
-
-  <main class="auth-form-panel">
-    <div class="auth-card stack">
-      <div>
-        <span class="badge badge-gold badge-plain">Stage A Preview · Auth Disabled</span>
-        <h2 style="margin:10px 0 4px;font-size:26px">Sign in to CBS ERP</h2>
-        <p class="muted" style="margin:0;font-size:14px">Enter any demo identifier to test validation and loading states.</p>
-      </div>
-
-      <form id="loginForm" novalidate class="stack-sm">
-        <div class="field">
-          <label for="username">Username or Email <span class="req">*</span></label>
-          <input id="username" name="username" required autocomplete="username" placeholder="name@example.edu">
-          <span class="field-error" data-error-for="username"></span>
-        </div>
-        <div class="field">
-          <label for="password">Password <span class="req">*</span></label>
-          <div class="input-with-action">
-            <input id="password" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Enter password">
-            <button type="button" class="input-action-btn" id="togglePwd" aria-label="Show password">Show</button>
-          </div>
-          <span class="field-error" data-error-for="password"></span>
-        </div>
-        <div class="row-between">
-          <label class="checkbox-row"><input type="checkbox" id="remember"> Remember me</label>
-          <a href="/forgot-password" style="font-size:13px;font-weight:700;color:var(--cbs-green-900);text-decoration:underline;min-height:44px;display:inline-flex;align-items:center">Forgot password?</a>
-        </div>
-        <button type="submit" class="btn btn-primary" id="loginBtn">Sign in (Simulated)</button>
-        <div id="loginStatus" role="status"></div>
-      </form>
-
-      <hr class="divider" style="margin:8px 0">
-
-      <div>
-        <strong style="font-size:13px;color:var(--cbs-ink);display:block">Direct Stage A Role Previews (No real authorization)</strong>
-        <p class="muted" style="font-size:12px;margin:2px 0 0">Inspect each dashboard layout using clearly marked fictional sample data:</p>
-        <div class="portal-preview-links">
-          <a class="btn btn-outline btn-sm" href="/principal/dashboard">Principal Dashboard</a>
-          <a class="btn btn-outline btn-sm" href="/admin/dashboard">Admin Dashboard</a>
-          <a class="btn btn-outline btn-sm" href="/teacher/dashboard">Teacher Dashboard</a>
-          <a class="btn btn-outline btn-sm" href="/student/dashboard">Student Portal</a>
-          <a class="btn btn-outline btn-sm" href="/parent/dashboard" style="grid-column:1/-1">Parent Portal</a>
-        </div>
-      </div>
-
-      <p class="muted" style="font-size:13px;margin:4px 0 0;text-align:center">New faculty member? <a href="/teacher-registration" style="color:var(--cbs-ink);font-weight:700;text-decoration:underline">Teacher registration →</a></p>
-    </div>
-  </main>
-</div>
-<script type="module">
-  import { validateForm, escapeHtml } from '/assets/js/utils/validate.js';
-  import { api } from '/assets/js/services/index.js';
-
-  const pwd = document.getElementById('password');
-  const tgl = document.getElementById('togglePwd');
-  tgl.addEventListener('click', () => {
-    const show = pwd.type === 'password';
-    pwd.type = show ? 'text' : 'password';
-    tgl.textContent = show ? 'Hide' : 'Show';
-    tgl.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-  });
-
-  document.getElementById('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const form = e.target;
-    const out = document.getElementById('loginStatus');
-    const btn = document.getElementById('loginBtn');
-    if (!validateForm(form)) return;
-    btn.disabled = true; btn.textContent = 'Checking preview...';
-    try {
-      const res = await api.simulateAuthLogin({ username: form.username.value.trim(), password: form.password.value });
-      btn.disabled = false; btn.textContent = 'Sign in';
-      out.innerHTML = `<div class="callout callout-success" style="margin-top:10px">${escapeHtml(res.message)}</div>`;
-    } catch (err) {
-      btn.disabled = false; btn.textContent = 'Sign in';
-      out.innerHTML = `<div class="callout callout-danger" style="margin-top:10px">${escapeHtml(err.message || 'Sign-in failed. Check credentials.')}</div>`;
-    }
-  });
-</script>
+<body style="font-family:sans-serif;padding:40px;text-align:center">
+  <p>Redirecting to <a href="/staff-access">Staff Access</a>...</p>
 </body>
 </html>

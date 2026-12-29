@@ -2,73 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Student Portal (Preview) | CBS Inter College</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#123D35">
+<title>Service Retired | CBS Inter College</title>
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
-<link rel="stylesheet" href="/assets/css/erp.css">
 </head>
-<body>
-<div id="erpRoot"></div>
-<script type="module">
-  import { mountErpShell } from '/assets/js/components/erp-shell.js';
-  import { renderHomeworkView, renderTimetableView, renderExamsView, renderFeesView, renderSimpleTablePanel, SAMPLE_NOTICES, SAMPLE_DOCUMENTS } from '/assets/js/modules/erp-views.js';
-  import { escapeHtml, formatDate } from '/assets/js/utils/validate.js';
-
-  const navItems = [
-    { group: 'My Learning' },
-    { id: 'overview', icon: '▦', label: 'Overview & Profile' },
-    { id: 'attendance', icon: '✓', label: 'My Attendance' },
-    { id: 'timetable', icon: '🗓', label: "Today's Timetable" },
-    { id: 'homework', icon: '📝', label: 'Homework & Assignments' },
-    { id: 'results', icon: '📊', label: 'Exams & Results' },
-    { group: 'School Info' },
-    { id: 'fees', icon: '₹', label: 'Fee Overview' },
-    { id: 'notices', icon: '📢', label: 'School Notices' },
-    { id: 'documents', icon: '📄', label: 'Downloads' }
-  ];
-
-  mountErpShell({
-    role: 'student',
-    roleTitle: 'Student Portal',
-    userLabel: 'Aarav Verma [Sample]',
-    avatarText: 'AV',
-    navItems,
-    initialSection: 'overview',
-    onSectionChange(id, content) {
-      if (id === 'overview') {
-        content.innerHTML = `
-          <div class="erp-page-head"><div><h1>Welcome, Aarav Verma [Sample]</h1><p>Module 22 · Fictional student workspace for Stage A UI preview</p></div></div>
-          <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-top"><span>Attendance</span><span class="kpi-ico">✓</span></div><div class="kpi-val">94%</div><div class="kpi-sub">Sample session rate</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Homework Due</span><span class="kpi-ico">📝</span></div><div class="kpi-val">2</div><div class="kpi-sub">Pending items</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Class</span><span class="kpi-ico">🏫</span></div><div class="kpi-val">10-A</div><div class="kpi-sub">Roll #01 (Sample)</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Fee Status</span><span class="kpi-ico">₹</span></div><div class="kpi-val">Paid</div><div class="kpi-sub">Demo placeholder</div></div>
-          </div>
-          <div class="panel"><dl class="cert-meta-grid"><div><dt>Student Name</dt><dd>Aarav Verma [Sample]</dd></div><div><dt>Student ID</dt><dd><code>STU-D01</code></dd></div><div><dt>Class / Section</dt><dd>Class 10 – A</dd></div><div><dt>Medium</dt><dd>English / Hindi</dd></div></dl></div>
-        `;
-      } else if (id === 'attendance') {
-        content.innerHTML = renderSimpleTablePanel({
-          title: 'My Attendance Record (Sample)',
-          subtitle: 'Monthly breakdown preview — 94% overall in fictional data',
-          columns: ['Month', 'School Days', 'Present', 'Absent', 'Leave', 'Percentage'],
-          rows: [['October 2026', '24', '23', '1', '0', '96%'], ['November 2026', '23', '21', '1', '1', '91%'], ['December 2026', '18', '17', '1', '0', '94%']]
-        });
-      } else if (id === 'timetable') renderTimetableView(content);
-      else if (id === 'homework') renderHomeworkView(content, { canCreate: false, studentMode: true });
-      else if (id === 'results') renderExamsView(content, { studentMode: true });
-      else if (id === 'fees') renderFeesView(content);
-      else if (id === 'notices') {
-        content.innerHTML = renderSimpleTablePanel({ title: 'School Notices', columns: ['Title', 'Category', 'Date'], rows: SAMPLE_NOTICES.map(n => [`<strong>${escapeHtml(n.title)}</strong>`, escapeHtml(n.category), escapeHtml(formatDate(n.date))]) });
-      } else if (id === 'documents') {
-        content.innerHTML = renderSimpleTablePanel({ title: 'Approved Downloads', columns: ['Document', 'Category', 'Status'], rows: SAMPLE_DOCUMENTS.map(d => [`<strong>${escapeHtml(d.title)}</strong>`, escapeHtml(d.category), `<span class="badge badge-warning">${escapeHtml(d.status)}</span>`]) });
-      }
-    }
-  });
-</script>
+<body style="min-height:100svh;display:grid;place-items:center;padding:24px">
+  <div class="card stack" style="max-width:460px;text-align:center">
+    <img src="/assets/cbs-crest.png" alt="CBS crest" width="56" height="56" style="margin:auto">
+    <h1 style="margin:0;font-size:22px">Student Portal Not Required</h1>
+    <p class="muted" style="margin:0;font-size:14px">All school notices, academic calendar, fee structure, documents and TC verification are openly available without needing a student login.</p>
+    <a href="/" class="btn btn-primary">Return to Homepage</a>
+  </div>
 </body>
 </html>

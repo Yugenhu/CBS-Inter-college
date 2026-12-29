@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Admission Enquiry | CBS Inter College</title>
+<meta name="description" content="Track your CBS Inter College admission enquiry status using your reference number and registered mobile number.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#123D35">
+<link rel="icon" href="/assets/cbs-crest.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/layout.css">
+<link rel="stylesheet" href="/assets/css/public.css">
+</head>
+<body data-page="admissions-track">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"></header>
+<main id="main">
+  <section class="page-intro">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/admissions">Admissions</a><span aria-hidden="true">/</span><span aria-current="page">Track Enquiry</span></nav>
+      <div class="page-intro-grid">
+        <h1>Track admission <em>enquiry.</em></h1>
+        <p>Check progress using the reference number and registered mobile number from your submission. No login is required.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap stack-lg" style="max-width:760px">
+      <div class="card">
+        <form id="trackAdmForm" novalidate class="form-grid">
+          <div class="field">
+            <label for="ref">Enquiry Reference Number <span class="req">*</span></label>
+            <input id="ref" name="ref" required placeholder="CBS-ADM-XXXXXXXX" style="font-family:var(--font-mono)">
+            <span class="field-error" data-error-for="ref"></span>
+          </div>
+          <div class="field">
+            <label for="phone">Registered Mobile Number <span class="req">*</span></label>
+            <input id="phone" name="phone" type="tel" required placeholder="10-digit mobile number">
+            <span class="field-error" data-error-for="phone"></span>
+          </div>
+          <div class="span-2 row-wrap">
+            <button type="submit" class="btn btn-primary" id="trackBtn">Check Status</button>
+            <a href="/admissions" class="btn btn-outline">Submit new enquiry</a>
+          </div>
+        </form>
+      </div>
+      <div id="trackOut" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+<footer class="footer" id="site-footer"></footer>
+<script type="module">
+  import { initPublicShell } from '/assets/js/components/shell.js';
+  import { invokeEdge } from '/assets/js/services/supabase-client.js';
+  import { validateForm, escapeHtml, formatDate } from '/assets/js/utils/validate.js';
+  import { statusBadgeClass, renderSkeletonCards } from '/assets/js/components/ui.js';
+  initPublicShell('admissions-track');
+
+  const qRef = new URLSearchParams(location.search).get('ref');
+  if (qRef) document.getElementById('ref').value = qRef;
+
+  document.getElementById('trackAdmForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.target;
+    const out = document.getElementById('trackOut');
+    const btn = document.getElementById('trackBtn');
+    if (!validateForm(form)) return;
+    btn.disabled = true; btn.textContent = 'Checking...';
+    out.innerHTML = renderSkeletonCards(1);
+    const res = await invokeEdge('track-admission', { ref: form.ref.value.trim(), phone: form.phone.value.trim() });
+    btn.disabled = false; btn.textContent = 'Check Status';
+
+    if (!res.ok || !res.data?.found) {
+      out.innerHTML = `<div class="callout callout-danger">${escapeHtml(res.data?.message || 'No enquiry matched the reference number and mobile number provided.')}</div>`;
+      return;
+    }
+    const en = res.data.entry;
+    const label = String(en.status).replace(/_/g, ' ');
+    out.innerHTML = `
+      <div class="card stack">
+        <div class="row-between">
+          <div><code style="font-weight:700">${escapeHtml(en.ref)}</code><div class="muted" style="font-size:13px">Submitted: ${escapeHtml(formatDate(en.submittedAt))} · Last updated: ${escapeHtml(formatDate(en.updatedAt))}</div></div>
+          <span class="badge ${statusBadgeClass(label)}" style="text-transform:capitalize">${escapeHtml(label)}</span>
+        </div>
+        <div class="callout callout-info" style="font-size:14px"><strong>School Office Update:</strong> ${escapeHtml(en.publicResponse)}</div>
+        <div>
+          <strong style="display:block;margin-bottom:10px;font-size:14px">Status Timeline</strong>
+          <div class="timeline">
+            ${(en.timeline || []).map((t, i, arr) => `<div class="timeline-item ${i === arr.length - 1 ? 'active' : ''}"><strong style="text-transform:capitalize">${escapeHtml(t.status.replace(/_/g,' '))}</strong><time>${escapeHtml(formatDate(t.date))}</time><p>${escapeHtml(t.note)}</p></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  });
+</script>
+</body>
+</html>
