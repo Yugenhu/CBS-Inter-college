@@ -127,7 +127,7 @@ export function mountAdminShell({ roleTitle, userLabel, avatarText, navItems, in
     crumbCurrent.textContent = item.label;
     setSidebar(false);
     history.replaceState(null, '', `#${sectionId}`);
-    onSectionChange(sectionId, content);
+    onSectionChange(sectionId, content, navigate);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
   root.querySelectorAll('.erp-nav-item[data-section]').forEach(btn => {
