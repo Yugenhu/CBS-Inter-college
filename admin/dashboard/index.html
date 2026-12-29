@@ -19,46 +19,58 @@
   import { mountAdminShell } from '/assets/js/components/admin-shell.js';
   import { loadAdminBadges, renderAdminSection } from '/assets/js/modules/admin-panel.js';
 
-  const auth = await requireAdminOrRedirect();
-  if (auth) {
-    const badges = await loadAdminBadges();
-    const navItems = [
-      { group: 'Overview' },
-      { id: 'overview', ico: 'dashboard', label: 'Dashboard' },
-      { group: 'School Services' },
-      { id: 'admissions', ico: 'inbox', label: 'Admission Enquiries', count: badges.admNew },
-      { id: 'complaints', ico: 'flag', label: 'Grievances', count: badges.grvOpen },
-      { id: 'tc', ico: 'fileCheck', label: 'Transfer Certificates' },
-      { group: 'Website Management' },
-      { id: 'notices', ico: 'megaphone', label: 'Notices' },
-      { id: 'documents', ico: 'fileText', label: 'Documents' },
-      { id: 'gallery', ico: 'image', label: 'Gallery' },
-      { id: 'calendar', ico: 'calendar', label: 'Academic Calendar' },
-      { id: 'fees', ico: 'indianRupee', label: 'Fee Structure' },
-      { id: 'cms', ico: 'globe', label: 'Website Content' },
-      { group: 'Staff Administration' },
-      { id: 'approvals', ico: 'userCheck', label: 'Teacher Approvals', count: badges.tchPending },
-      { id: 'staff', ico: 'users', label: 'Staff Accounts' },
-      { group: 'System' },
-      { id: 'settings', ico: 'settings', label: 'Settings' },
-      { id: 'audit', ico: 'activity', label: 'Activity Log' }
-    ];
+  try {
+    const auth = await requireAdminOrRedirect();
+    if (auth) {
+      const badges = await loadAdminBadges();
+      const navItems = [
+        { group: 'Overview' },
+        { id: 'overview', ico: 'dashboard', label: 'Dashboard' },
+        { group: 'School Services' },
+        { id: 'admissions', ico: 'inbox', label: 'Admission Enquiries', count: badges.admNew },
+        { id: 'complaints', ico: 'flag', label: 'Grievances', count: badges.grvOpen },
+        { id: 'tc', ico: 'fileCheck', label: 'Transfer Certificates' },
+        { group: 'Website Management' },
+        { id: 'notices', ico: 'megaphone', label: 'Notices' },
+        { id: 'documents', ico: 'fileText', label: 'Documents' },
+        { id: 'gallery', ico: 'image', label: 'Gallery' },
+        { id: 'calendar', ico: 'calendar', label: 'Academic Calendar' },
+        { id: 'fees', ico: 'indianRupee', label: 'Fee Structure' },
+        { id: 'cms', ico: 'globe', label: 'Website Content' },
+        { group: 'Staff Administration' },
+        { id: 'approvals', ico: 'userCheck', label: 'Teacher Approvals', count: badges.tchPending },
+        { id: 'staff', ico: 'users', label: 'Staff Accounts' },
+        { group: 'System' },
+        { id: 'settings', ico: 'settings', label: 'Settings' },
+        { id: 'audit', ico: 'activity', label: 'Activity Log' }
+      ];
 
-    const name = auth.profile?.full_name || auth.user.email || 'Administrator';
-    const initials = name.split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase() || 'AD';
+      const name = auth.profile?.full_name || auth.user.email || 'Administrator';
+      const initials = name.split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase() || 'AD';
 
-    const shell = mountAdminShell({
-      roleTitle: 'Administrator',
-      userLabel: name,
-      avatarText: initials,
-      navItems,
-      initialSection: 'overview',
-      notifications: badges.notifications,
-      onLogout: () => signOutAndRedirect('/admin/login'),
-      onSectionChange(id, container) {
-        renderAdminSection(id, container, shell.navigate);
-      }
-    });
+      mountAdminShell({
+        roleTitle: 'Administrator',
+        userLabel: name,
+        avatarText: initials,
+        navItems,
+        initialSection: 'overview',
+        notifications: badges.notifications,
+        onLogout: () => signOutAndRedirect('/admin/login'),
+        onSectionChange(id, container, navigate) {
+          renderAdminSection(id, container, navigate);
+        }
+      });
+    }
+  } catch (err) {
+    document.getElementById('erpRoot').innerHTML = `
+      <div style="min-height:100svh;display:grid;place-items:center;padding:24px">
+        <div class="card stack" style="max-width:480px">
+          <h1 style="margin:0;font-size:20px;color:var(--cbs-danger)">Could not load Admin Panel</h1>
+          <p class="muted" style="margin:0;font-size:14px" id="admErrMsg"></p>
+          <a href="/admin/login" class="btn btn-primary btn-sm" style="justify-self:start">Return to Login</a>
+        </div>
+      </div>`;
+    document.getElementById('admErrMsg').textContent = String(err?.message || err);
   }
 </script>
 </body>
