@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrator Login | CBS Inter College</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#123D35">
+<link rel="icon" href="/assets/cbs-crest.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/layout.css">
+<link rel="stylesheet" href="/assets/css/public.css">
+</head>
+<body>
+<div class="auth-page">
+  <aside class="auth-brand-panel">
+    <a href="/" class="brand">
+      <img src="/assets/cbs-crest.png" alt="CBS crest" width="48" height="48" class="crest school-crest">
+      <span class="brandname" style="color:var(--cbs-cream)">Chandra Bhan Singh<br>Inter College<small style="color:var(--cbs-gold)">Administration</small></span>
+    </a>
+    <div>
+      <span class="eyebrow" style="color:var(--cbs-gold)">Restricted Access</span>
+      <h1>Administrator <em>Login.</em></h1>
+      <p>Sign in with your authorized administrator credentials to manage website content, enquiries, grievances, TC records and staff approvals.</p>
+    </div>
+    <a href="/staff-access" style="color:var(--cbs-gold);font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center">← Back to Staff Access</a>
+  </aside>
+
+  <main class="auth-form-panel">
+    <div class="auth-card stack">
+      <div>
+        <h2 style="margin:0 0 4px;font-size:26px">Administrator Sign In</h2>
+        <p class="muted" style="margin:0;font-size:14px">Role permissions are verified server-side after authentication.</p>
+      </div>
+      <div id="reasonBanner"></div>
+      <form id="adminLoginForm" novalidate class="stack-sm">
+        <div class="field">
+          <label for="email">Administrator Email <span class="req">*</span></label>
+          <input id="email" name="email" type="email" required autocomplete="username" placeholder="admin@school-domain.edu">
+          <span class="field-error" data-error-for="email"></span>
+        </div>
+        <div class="field">
+          <label for="password">Password <span class="req">*</span></label>
+          <div class="input-with-action">
+            <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter password">
+            <button type="button" class="input-action-btn" id="togglePwd" aria-label="Show password">Show</button>
+          </div>
+          <span class="field-error" data-error-for="password"></span>
+        </div>
+        <div class="row-between">
+          <label class="checkbox-row"><input type="checkbox" id="remember"> Keep me signed in</label>
+          <a href="/forgot-password" style="font-size:13px;font-weight:700;color:var(--cbs-green-900);text-decoration:underline">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Sign In to Admin Panel</button>
+        <div id="statusOut" role="status"></div>
+      </form>
+      <p class="muted" style="font-size:13px;margin:0;text-align:center"><a href="/" style="color:var(--cbs-ink);text-decoration:underline">← Return to public website</a></p>
+    </div>
+  </main>
+</div>
+<script type="module">
+  import { getSupabase, getVerifiedAuthState } from '/assets/js/services/supabase-client.js';
+  import { validateForm, escapeHtml } from '/assets/js/utils/validate.js';
+
+  const reason = new URLSearchParams(location.search).get('reason');
+  const rb = document.getElementById('reasonBanner');
+  if (reason === 'unauthorized') rb.innerHTML = `<div class="callout callout-danger">Access denied. Administrator role is required to open the Admin Panel.</div>`;
+  else if (reason === 'required') rb.innerHTML = `<div class="callout callout-info">Please sign in to continue to the Admin Panel.</div>`;
+  else if (reason === 'expired') rb.innerHTML = `<div class="callout callout-preview">Your session has expired. Please sign in again.</div>`;
+
+  // Auto-forward only if already verified admin
+  getVerifiedAuthState().then(st => {
+    if (st.authenticated && st.isActive && st.role === 'admin') location.replace('/admin/dashboard');
+  }).catch(() => {});
+
+  const pwd = document.getElementById('password');
+  const tgl = document.getElementById('togglePwd');
+  tgl.addEventListener('click', () => {
+    const show = pwd.type === 'password';
+    pwd.type = show ? 'text' : 'password';
+    tgl.textContent = show ? 'Hide' : 'Show';
+  });
+
+  document.getElementById('adminLoginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.target;
+    const btn = document.getElementById('submitBtn');
+    const out = document.getElementById('statusOut');
+    if (!validateForm(form)) return;
+    btn.disabled = true; btn.textContent = 'Verifying credentials...';
+    out.innerHTML = '';
+    try {
+      const sb = await getSupabase();
+      const { error } = await sb.auth.signInWithPassword({
+        email: form.email.value.trim(),
+        password: form.password.value
+      });
+      if (error) throw error;
+      const st = await getVerifiedAuthState();
+      if (!st.isActive || st.role !== 'admin') {
+        await sb.auth.signOut();
+        throw new Error('This account does not have Administrator access.');
+      }
+      location.replace('/admin/dashboard');
+    } catch (err) {
+      btn.disabled = false; btn.textContent = 'Sign In to Admin Panel';
+      out.innerHTML = `<div class="callout callout-danger" style="margin-top:8px">${escapeHtml(err.message || 'Invalid email or password.')}</div>`;
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,7 +1,5 @@
 /* ==========================================================================
-   CBS Inter College — Shared Public Layout Shell
-   Renders accessible dropdown navigation, mobile drawer, branded footer,
-   CBS session intro splash, scroll reveal & PWA service worker hook.
+   CBS Inter College V3 — Shared Public Shell (Clean Nav, No Role Previews)
    ========================================================================== */
 
 import { SCHOOL } from '../config/school.js';
@@ -27,7 +25,7 @@ function initIntroSplash() {
       splash.hidden = true;
     };
     splash.addEventListener('animationend', e => { if (e.target === splash) finish(); });
-    window.setTimeout(finish, 1200);
+    window.setTimeout(finish, 1100);
   }
 }
 
@@ -43,10 +41,8 @@ function renderHeader(activePage) {
     const hasCurrent = group.items.some(i => i.page === activePage);
     const itemsHtml = group.items.map(item => {
       if (item.separator) return `<div class="nav-drop-sep" role="separator"></div>`;
-      if (item.section) return `<div class="nav-drop-label">${item.section}</div>`;
       const currentAttr = item.page === activePage ? ' aria-current="page"' : '';
-      const pill = item.pill ? `<span class="nav-pill">${item.pill}</span>` : '';
-      return `<a href="${item.href}" role="menuitem"${currentAttr}><span>${item.label}</span>${pill}</a>`;
+      return `<a href="${item.href}" role="menuitem"${currentAttr}><span>${item.label}</span></a>`;
     }).join('');
     return `
       <div class="nav-drop ${hasCurrent ? 'has-current' : ''}" data-drop="${group.id}" data-open="false">
@@ -63,7 +59,7 @@ function renderHeader(activePage) {
   header.innerHTML = `
     <a href="/" class="brand" aria-label="${SCHOOL.shortName} home">
       <img class="crest school-crest" src="${SCHOOL.crestPath}" width="46" height="46" alt="" decoding="async">
-      <span class="brandname">${SCHOOL.name.replace(' Inter College', '')}<br>Inter College<small>${SCHOOL.locationShort}</small></span>
+      <span class="brandname">Chandra Bhan Singh<br>Inter College<small>${SCHOOL.locationShort}</small></span>
     </a>
     <nav class="desktop-nav" aria-label="Main navigation">
       <a class="nav-link" href="/"${activePage === 'home' ? ' aria-current="page"' : ''}>Home</a>
@@ -75,7 +71,6 @@ function renderHeader(activePage) {
     </div>
   `;
 
-  // Mobile Menu Drawer
   let mobileMenu = document.getElementById('mobileMenu');
   if (!mobileMenu) {
     mobileMenu = document.createElement('nav');
@@ -89,8 +84,7 @@ function renderHeader(activePage) {
   const mobileGroupsHtml = NAV_GROUPS.map(group => {
     const links = group.items.filter(i => i.href).map(item => {
       const cur = item.page === activePage ? ' aria-current="page"' : '';
-      const pill = item.pill ? `<span class="nav-pill">${item.pill}</span>` : `<span aria-hidden="true">→</span>`;
-      return `<a href="${item.href}"${cur}><span>${item.label}</span>${pill}</a>`;
+      return `<a href="${item.href}"${cur}><span>${item.label}</span><span aria-hidden="true">→</span></a>`;
     }).join('');
     return `<div class="mobile-nav-group"><h2>${group.label}</h2>${links}</div>`;
   }).join('');
@@ -125,7 +119,6 @@ function bindHeaderInteractions(header, mobileMenu) {
       }
     });
   };
-
   drops.forEach(drop => {
     const btn = drop.querySelector('.nav-drop-btn');
     btn.addEventListener('click', (e) => {
@@ -136,16 +129,10 @@ function bindHeaderInteractions(header, mobileMenu) {
       btn.setAttribute('aria-expanded', String(willOpen));
     });
     drop.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeAllDrops();
-        btn.focus();
-      }
+      if (e.key === 'Escape') { closeAllDrops(); btn.focus(); }
     });
   });
-
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.nav-drop')) closeAllDrops();
-  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.nav-drop')) closeAllDrops(); });
 
   const toggle = header.querySelector('#menuToggle');
   const desktopMq = matchMedia('(min-width: 1080px)');
@@ -156,21 +143,13 @@ function bindHeaderInteractions(header, mobileMenu) {
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
     document.querySelectorAll('main, footer').forEach(el => { el.inert = open; });
-    if (open) {
-      closeAllDrops();
-      mobileMenu.querySelector('a')?.focus({ preventScroll: true });
-    } else if (restore) {
-      toggle.focus({ preventScroll: true });
-    }
+    if (open) { closeAllDrops(); mobileMenu.querySelector('a')?.focus({ preventScroll: true }); }
+    else if (restore) toggle.focus({ preventScroll: true });
   };
-
   toggle.addEventListener('click', () => setMenu(!mobileMenu.classList.contains('open')));
   desktopMq.addEventListener('change', e => { if (e.matches && mobileMenu.classList.contains('open')) setMenu(false, false); });
   mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false, false)));
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && mobileMenu.classList.contains('open')) setMenu(false);
-  });
-
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && mobileMenu.classList.contains('open')) setMenu(false); });
   const onScroll = () => header.classList.toggle('scrolled', scrollY > 16);
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
@@ -190,10 +169,10 @@ function renderFooter() {
         <div>
           <a href="/" class="brand">
             <img class="crest school-crest" src="${SCHOOL.crestPath}" width="52" height="52" alt="" decoding="async">
-            <span class="brandname">${SCHOOL.name.replace(' Inter College', '')}<br>Inter College<small>${SCHOOL.tagline}</small></span>
+            <span class="brandname">Chandra Bhan Singh<br>Inter College<small>${SCHOOL.tagline}</small></span>
           </a>
           <p style="max-width:340px;margin-top:18px">${SCHOOL.fullAddress}.</p>
-          <p class="footer-note">Stage A Frontend Preview: School identity &amp; contact details are preserved. Any sample notices, fees, gallery visuals, TC records, or ERP dashboard entries are clearly marked placeholders pending official school approval.</p>
+          <p class="footer-note">Illustrative visuals and sample preview content remain clearly marked pending final school-approved materials.</p>
         </div>
         <div>
           <h2>Explore</h2>
@@ -202,13 +181,14 @@ function renderFooter() {
             <a href="/principal">Principal's Message</a>
             <a href="/academics">Academics</a>
             <a href="/campus">Campus Life</a>
-            <a href="/gallery">Campus Gallery</a>
+            <a href="/gallery">Photo Gallery</a>
           </div>
         </div>
         <div>
-          <h2>Services</h2>
+          <h2>School Services</h2>
           <div class="links">
             <a href="/admissions">Admission Enquiry</a>
+            <a href="/admissions/track">Track Enquiry</a>
             <a href="/notices">Notice Board</a>
             <a href="/calendar">Academic Calendar</a>
             <a href="/documents">Document Centre</a>
@@ -217,18 +197,18 @@ function renderFooter() {
           </div>
         </div>
         <div>
-          <h2>Contact &amp; Portals</h2>
+          <h2>Contact &amp; Staff</h2>
           <div class="links">
             <a href="${SCHOOL.phoneHref}">${SCHOOL.phoneDisplay}</a>
             <a href="${SCHOOL.emailHref}">${SCHOOL.email}</a>
-            <a href="${SCHOOL.mapsUrl}" target="_blank" rel="noopener">Find us on Google Maps ↗</a>
-            <a href="/staff-login">Staff &amp; ERP Login</a>
+            <a href="${SCHOOL.mapsUrl}" target="_blank" rel="noopener">Google Maps Directions ↗</a>
+            <a href="/staff-access">Staff Access</a>
           </div>
           <p style="margin:8px 0 0;font-size:13px">UDISE (Grades 9–12): <strong>${SCHOOL.udise}</strong></p>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 ${SCHOOL.name} · Stage A Digital Platform Preview</span>
+        <span>© 2026 ${SCHOOL.name}</span>
         <span>${SCHOOL.tagline}</span>
       </div>
     </div>
@@ -256,21 +236,17 @@ function registerServiceWorker() {
       if (!nw) return;
       nw.addEventListener('statechange', () => {
         if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-          showUpdateBanner(nw);
+          const bar = document.createElement('div');
+          bar.className = 'pwa-bar';
+          bar.setAttribute('role', 'status');
+          bar.innerHTML = `<span>A newer version of the website is ready.</span><button type="button" class="btn btn-gold btn-compact" id="pwaReloadBtn">Refresh</button>`;
+          document.body.appendChild(bar);
+          bar.querySelector('#pwaReloadBtn').addEventListener('click', () => {
+            nw.postMessage({ type: 'SKIP_WAITING' });
+            location.reload();
+          });
         }
       });
     });
   }).catch(() => {});
-}
-
-function showUpdateBanner(worker) {
-  const bar = document.createElement('div');
-  bar.className = 'pwa-bar';
-  bar.setAttribute('role', 'status');
-  bar.innerHTML = `<span>A newer version of CBS Inter College is ready.</span><button type="button" class="btn btn-gold btn-compact" id="pwaReloadBtn">Refresh</button>`;
-  document.body.appendChild(bar);
-  bar.querySelector('#pwaReloadBtn').addEventListener('click', () => {
-    worker.postMessage({ type: 'SKIP_WAITING' });
-    location.reload();
-  });
 }

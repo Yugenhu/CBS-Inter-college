@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administrator Dashboard (Preview) | CBS Inter College</title>
+<title>Admin Panel | CBS Inter College</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#123D35">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
@@ -13,186 +13,53 @@
 <link rel="stylesheet" href="/assets/css/erp.css">
 </head>
 <body>
-<div id="erpRoot"></div>
+<div id="erpRoot"><div style="min-height:100svh;display:grid;place-items:center;padding:24px"><p class="muted">Verifying administrator session...</p></div></div>
 <script type="module">
-  import { mountErpShell } from '/assets/js/components/erp-shell.js';
-  import {
-    renderFeesView, renderComplaintsView, renderAttendanceView, renderTimetableView,
-    renderSimpleTablePanel, renderBarChart, confirmDialog,
-    SAMPLE_STUDENTS, SAMPLE_TEACHERS, SAMPLE_ADMISSIONS, SAMPLE_NOTICES, SAMPLE_DOCUMENTS
-  } from '/assets/js/modules/erp-views.js';
-  import {
-    SAMPLE_PARENTS, SAMPLE_CLASSES, SAMPLE_SUBJECTS, SAMPLE_SESSIONS, SAMPLE_TEACHER_APPROVALS
-  } from '/assets/js/data/mock-data.js';
-  import { statusBadgeClass, showToast, openModal } from '/assets/js/components/ui.js';
-  import { escapeHtml, formatDate } from '/assets/js/utils/validate.js';
+  import { requireAdminOrRedirect, signOutAndRedirect } from '/assets/js/services/supabase-client.js';
+  import { mountAdminShell } from '/assets/js/components/admin-shell.js';
+  import { loadAdminBadges, renderAdminSection } from '/assets/js/modules/admin-panel.js';
 
-  const approvals = structuredClone(SAMPLE_TEACHER_APPROVALS);
-  const navItems = [
-    { group: 'Core' },
-    { id: 'overview', icon: '▦', label: 'Dashboard' },
-    { id: 'students', icon: '👤', label: 'Students', count: SAMPLE_STUDENTS.length },
-    { id: 'teachers', icon: '🎓', label: 'Teachers' },
-    { id: 'parents', icon: '👪', label: 'Parents' },
-    { group: 'Academics' },
-    { id: 'classes', icon: '🏫', label: 'Classes & Sessions' },
-    { id: 'subjects', icon: '📘', label: 'Subjects' },
-    { id: 'attendance', icon: '✓', label: 'Attendance' },
-    { id: 'timetable', icon: '🗓', label: 'Timetable' },
-    { group: 'Operations' },
-    { id: 'admissions', icon: '✉', label: 'Admissions', count: SAMPLE_ADMISSIONS.length },
-    { id: 'fees', icon: '₹', label: 'Fee Management' },
-    { id: 'documents', icon: '📄', label: 'Documents' },
-    { id: 'gallery', icon: '🖼', label: 'Gallery CMS' },
-    { id: 'notices', icon: '📢', label: 'Notices CMS' },
-    { id: 'complaints', icon: '⚑', label: 'Complaints', count: 2 },
-    { group: 'System' },
-    { id: 'approvals', icon: '☑', label: 'Teacher Approvals', count: approvals.length },
-    { id: 'roles', icon: '🛡', label: 'User Roles' },
-    { id: 'cms', icon: '✎', label: 'Website Content' },
-    { id: 'settings', icon: '⚙', label: 'System Settings' }
-  ];
+  const auth = await requireAdminOrRedirect();
+  if (auth) {
+    const badges = await loadAdminBadges();
+    const navItems = [
+      { group: 'Overview' },
+      { id: 'overview', ico: 'dashboard', label: 'Dashboard' },
+      { group: 'School Services' },
+      { id: 'admissions', ico: 'inbox', label: 'Admission Enquiries', count: badges.admNew },
+      { id: 'complaints', ico: 'flag', label: 'Grievances', count: badges.grvOpen },
+      { id: 'tc', ico: 'fileCheck', label: 'Transfer Certificates' },
+      { group: 'Website Management' },
+      { id: 'notices', ico: 'megaphone', label: 'Notices' },
+      { id: 'documents', ico: 'fileText', label: 'Documents' },
+      { id: 'gallery', ico: 'image', label: 'Gallery' },
+      { id: 'calendar', ico: 'calendar', label: 'Academic Calendar' },
+      { id: 'fees', ico: 'indianRupee', label: 'Fee Structure' },
+      { id: 'cms', ico: 'globe', label: 'Website Content' },
+      { group: 'Staff Administration' },
+      { id: 'approvals', ico: 'userCheck', label: 'Teacher Approvals', count: badges.tchPending },
+      { id: 'staff', ico: 'users', label: 'Staff Accounts' },
+      { group: 'System' },
+      { id: 'settings', ico: 'settings', label: 'Settings' },
+      { id: 'audit', ico: 'activity', label: 'Activity Log' }
+    ];
 
-  mountErpShell({
-    role: 'admin',
-    roleTitle: 'Administrator',
-    userLabel: 'Admin [Preview]',
-    avatarText: 'AD',
-    navItems,
-    initialSection: 'overview',
-    onSectionChange(id, content) {
-      if (id === 'overview') {
-        content.innerHTML = `
-          <div class="erp-page-head">
-            <div><h1>Administrator Control Centre</h1><p>Module 20 · Complete school operations management (Stage A Preview)</p></div>
-            <button type="button" class="btn btn-primary btn-sm" id="addDemoRec">+ Quick Action Demo</button>
-          </div>
-          <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-top"><span>Sample Students</span><span class="kpi-ico">👤</span></div><div class="kpi-val">${SAMPLE_STUDENTS.length}</div><div class="kpi-sub">Fictional roster</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Sample Teachers</span><span class="kpi-ico">🎓</span></div><div class="kpi-val">${SAMPLE_TEACHERS.length}</div><div class="kpi-sub">Fictional faculty</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Teacher Approvals</span><span class="kpi-ico">☑</span></div><div class="kpi-val">${approvals.filter(a=>a.status==='Pending').length}</div><div class="kpi-sub">Pending review</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Open Enquiries</span><span class="kpi-ico">✉</span></div><div class="kpi-val">${SAMPLE_ADMISSIONS.length}</div><div class="kpi-sub">Preview queue</div></div>
-          </div>
-          <div class="panel"><div class="panel-head"><h2>Sample Enrolment by Wing (Illustrative Only)</h2></div><div class="chart-box">${renderBarChart({ ariaLabel: 'Illustrative class wing counts', data: [{label:'Primary',value:4},{label:'Upper Pri.',value:3},{label:'IX–X',value:8,highlight:true},{label:'XI–XII Sci',value:2},{label:'XI–XII Arts',value:1}] })}</div></div>
-        `;
-        content.querySelector('#addDemoRec').addEventListener('click', () => showToast('All write actions are simulated in Stage A memory only.', 'info'));
-      } else if (id === 'students') {
-        content.innerHTML = renderSimpleTablePanel({
-          title: 'Students Management',
-          subtitle: 'Module 20 · Fictional student records for UI preview',
-          columns: ['ID', 'Name', 'Class', 'Guardian', 'Attendance', 'Fee Status'],
-          rows: SAMPLE_STUDENTS.map(s => [`<code>${escapeHtml(s.id)}</code>`, `<strong>${escapeHtml(s.name)}</strong>`, `${escapeHtml(s.class)}-${escapeHtml(s.section)}`, escapeHtml(s.guardian), `${s.attendancePct}%`, `<span class="badge ${statusBadgeClass(s.feeStatus)}">${escapeHtml(s.feeStatus)}</span>`])
-        });
-      } else if (id === 'teachers') {
-        content.innerHTML = renderSimpleTablePanel({
-          title: 'Teachers Management',
-          subtitle: 'Fictional faculty management table',
-          columns: ['ID', 'Name', 'Department', 'Subjects', 'Qualification', 'Status'],
-          rows: SAMPLE_TEACHERS.map(t => [`<code>${escapeHtml(t.id)}</code>`, `<strong>${escapeHtml(t.name)}</strong>`, escapeHtml(t.dept), escapeHtml(t.subjects.join(', ')), escapeHtml(t.qualification), `<span class="badge ${statusBadgeClass(t.status)}">${escapeHtml(t.status)}</span>`])
-        });
-      } else if (id === 'parents') {
-        content.innerHTML = renderSimpleTablePanel({
-          title: 'Parents & Guardians',
-          subtitle: 'Student-parent link structure (RLS-protected in Stage B)',
-          columns: ['ID', 'Guardian Name', 'Phone (Sample)', 'Linked Children', 'Status'],
-          rows: SAMPLE_PARENTS.map(p => [`<code>${escapeHtml(p.id)}</code>`, `<strong>${escapeHtml(p.name)}</strong>`, escapeHtml(p.phone), escapeHtml(p.linkedStudents.join(', ')), `<span class="badge ${statusBadgeClass(p.status)}">${escapeHtml(p.status)}</span>`])
-        });
-      } else if (id === 'classes') {
-        content.innerHTML = `
-          <div class="erp-page-head"><div><h1>Classes, Sections &amp; Sessions</h1><p>Active sessions: ${SAMPLE_SESSIONS.join(', ')}</p></div></div>
-          <div class="panel"><div class="grid-3">${SAMPLE_CLASSES.map(c => `<div class="card card-cream"><strong>${escapeHtml(c)}</strong><div class="muted" style="font-size:13px">Sections: A, B</div></div>`).join('')}</div></div>
-        `;
-      } else if (id === 'subjects') {
-        content.innerHTML = `
-          <div class="erp-page-head"><div><h1>Subjects Configuration</h1><p>Standard UP Board subject registry slots</p></div></div>
-          <div class="panel"><div class="row-wrap">${SAMPLE_SUBJECTS.map(s => `<span class="badge badge-green badge-plain" style="padding:8px 14px;font-size:13px">${escapeHtml(s)}</span>`).join('')}</div></div>
-        `;
-      } else if (id === 'attendance') {
-        renderAttendanceView(content);
-      } else if (id === 'timetable') {
-        renderTimetableView(content, { editable: true });
-      } else if (id === 'admissions') {
-        content.innerHTML = renderSimpleTablePanel({
-          title: 'Admission Enquiries',
-          subtitle: 'Sample intake records',
-          columns: ['Ref', 'Student', 'Parent', 'Class', 'Session', 'Status'],
-          rows: SAMPLE_ADMISSIONS.map(a => [`<code>${escapeHtml(a.id)}</code>`, `<strong>${escapeHtml(a.student)}</strong>`, escapeHtml(a.parent), escapeHtml(a.class), escapeHtml(a.session), `<span class="badge ${statusBadgeClass(a.status)}">${escapeHtml(a.status)}</span>`])
-        });
-      } else if (id === 'fees') {
-        renderFeesView(content, { adminMode: true });
-      } else if (id === 'documents') {
-        content.innerHTML = renderSimpleTablePanel({
-          title: 'Document Repository',
-          subtitle: 'Private/public document slot management',
-          columns: ['ID', 'Title', 'Category', 'Type', 'Status'],
-          rows: SAMPLE_DOCUMENTS.map(d => [`<code>${escapeHtml(d.id)}</code>`, `<strong>${escapeHtml(d.title)}</strong>`, escapeHtml(d.category), escapeHtml(d.type), `<span class="badge badge-warning">${escapeHtml(d.status)}</span>`])
-        });
-      } else if (id === 'gallery') {
-        content.innerHTML = `<div class="erp-page-head"><div><h1>Gallery Management</h1><p>Upload &amp; approval gate for campus photographs (Stage B)</p></div></div><div class="callout callout-info">No student photographs may be published without explicit school authorization and consent checks.</div>`;
-      } else if (id === 'notices') {
-        content.innerHTML = renderSimpleTablePanel({
-          title: 'Notice Board CMS',
-          subtitle: 'Create, pin and archive official announcements in Stage B',
-          columns: ['ID', 'Title', 'Category', 'Date', 'Pinned'],
-          rows: SAMPLE_NOTICES.map(n => [`<code>${escapeHtml(n.id)}</code>`, `<strong>${escapeHtml(n.title)}</strong>`, escapeHtml(n.category), escapeHtml(formatDate(n.date)), n.pinned ? 'Yes' : 'No'])
-        });
-      } else if (id === 'complaints') {
-        renderComplaintsView(content, { adminMode: true });
-      } else if (id === 'approvals') {
-        const drawApp = () => {
-          content.innerHTML = renderSimpleTablePanel({
-            title: 'Teacher Onboarding Approvals',
-            subtitle: 'Approve or reject faculty registration requests (Simulated)',
-            columns: ['Ref', 'Applicant', 'Qualification', 'Subjects', 'Status', 'Action'],
-            rows: approvals.map(a => [
-              `<code>${escapeHtml(a.id)}</code>`, `<strong>${escapeHtml(a.applicant)}</strong>`, escapeHtml(a.qualification), escapeHtml(a.subjects),
-              `<span class="badge ${statusBadgeClass(a.status)}">${escapeHtml(a.status)}</span>`,
-              a.status === 'Pending'
-                ? `<div class="row-wrap" style="gap:6px"><button type="button" class="btn btn-primary btn-compact" data-act="Approved" data-aid="${a.id}">Approve</button><button type="button" class="btn btn-outline btn-compact" data-act="Rejected" data-aid="${a.id}">Reject</button></div>`
-                : 'Done'
-            ])
-          });
-          content.querySelectorAll('[data-aid]').forEach(btn => btn.addEventListener('click', async () => {
-            const ok = await confirmDialog({ title: `${btn.dataset.act} applicant?`, message: `This only updates the Stage A in-memory preview state for ${btn.dataset.aid}.`, confirmLabel: btn.dataset.act, danger: btn.dataset.act === 'Rejected' });
-            if (!ok) return;
-            const target = approvals.find(x => x.id === btn.dataset.aid);
-            if (target) target.status = btn.dataset.act;
-            drawApp();
-            showToast(`Marked ${btn.dataset.aid} as ${btn.dataset.act} (simulated).`, 'success');
-          }));
-        };
-        drawApp();
-      } else if (id === 'roles') {
-        content.innerHTML = renderSimpleTablePanel({
-          title: 'User Roles & Permissions Matrix',
-          subtitle: 'Server-side RBAC enforced via Supabase RLS in Stage B',
-          columns: ['Role', 'Attendance', 'Marks', 'Fees', 'Complaints', 'System CMS'],
-          rows: [
-            ['<strong>Administrator</strong>', 'Full', 'Full', 'Full', 'Full', 'Full'],
-            ['<strong>Principal</strong>', 'View All', 'View / Approve', 'Summary', 'Review', 'Notices'],
-            ['<strong>Teacher</strong>', 'Assigned Classes', 'Assigned Entry', 'None', 'None', 'None'],
-            ['<strong>Student</strong>', 'Own Only', 'Own Published', 'Own Overview', 'None', 'None'],
-            ['<strong>Parent</strong>', 'Linked Child', 'Linked Child', 'Linked Child', 'Submit / Track Own', 'None']
-          ]
-        });
-      } else if (id === 'cms') {
-        content.innerHTML = `<div class="erp-page-head"><div><h1>Website Content Management</h1><p>Manage public Principal message, leadership cards, facilities &amp; approved gallery slots in Stage B.</p></div></div>
-        <div class="grid-2"><div class="panel stack-sm"><strong>Principal's Message</strong><span class="badge badge-warning" style="justify-self:start">Awaiting School Approval</span><p class="muted" style="margin:0;font-size:13px">Text, portrait and optional verified signature upload.</p></div><div class="panel stack-sm"><strong>Mandatory Public Disclosure</strong><span class="badge badge-warning" style="justify-self:start">Hidden from Primary Nav</span><p class="muted" style="margin:0;font-size:13px">Publish to navigation only once statutory PDFs are verified.</p></div></div>`;
-      } else if (id === 'settings') {
-        content.innerHTML = `<div class="erp-page-head"><div><h1>System Settings</h1><p>School profile configuration (verified defaults)</p></div></div>
-        <div class="panel stack" style="max-width:680px">
-          <div class="form-grid">
-            <div class="field span-2"><label>Institution Name</label><input value="Chandra Bhan Singh Inter College" readonly></div>
-            <div class="field"><label>UDISE Code</label><input value="09550518726" readonly></div>
-            <div class="field"><label>Active Session</label><input value="2026–27" readonly></div>
-            <div class="field"><label>WhatsApp Contact</label><input value="+91 98382 80008" readonly></div>
-            <div class="field"><label>Backend Mode</label><input value="Stage A — Disconnected Preview" readonly></div>
-          </div>
-          <p class="muted" style="margin:0;font-size:13px">Settings editing and Supabase project keys will be configured strictly via server-side environment variables in Stage B.</p>
-        </div>`;
+    const name = auth.profile?.full_name || auth.user.email || 'Administrator';
+    const initials = name.split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase() || 'AD';
+
+    const shell = mountAdminShell({
+      roleTitle: 'Administrator',
+      userLabel: name,
+      avatarText: initials,
+      navItems,
+      initialSection: 'overview',
+      notifications: badges.notifications,
+      onLogout: () => signOutAndRedirect('/admin/login'),
+      onSectionChange(id, container) {
+        renderAdminSection(id, container, shell.navigate);
       }
-    }
-  });
+    });
+  }
 </script>
 </body>
 </html>

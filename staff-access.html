@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Access | CBS Inter College</title>
+<meta name="description" content="Authorized staff access gateway for Chandra Bhan Singh Inter College administrators, teachers and new faculty applicants.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#123D35">
+<link rel="icon" href="/assets/cbs-crest.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/layout.css">
+<link rel="stylesheet" href="/assets/css/public.css">
+</head>
+<body data-page="staff-access">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"></header>
+<main id="main">
+  <section class="page-intro">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Staff Access</span></nav>
+      <div class="page-intro-grid">
+        <h1>Staff &amp; office <em>access.</em></h1>
+        <p>Select your authorized portal below. Students and parents do not require an account — all public school services are open directly.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap stack-lg">
+      <div class="grid-3">
+        <article class="card card-hover stack" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div class="stack-sm">
+            <div style="width:48px;height:48px;border-radius:var(--radius-md);background:var(--cbs-green-900);color:var(--cbs-gold);display:grid;place-items:center" data-ico="shield"></div>
+            <h2 style="margin:6px 0 0;font-size:22px">Administrator Login</h2>
+            <ul class="muted" style="margin:0;padding-left:18px;font-size:14px;line-height:1.7">
+              <li>Manage school website content</li>
+              <li>Manage admissions and grievances</li>
+              <li>Approve teachers, documents &amp; TC records</li>
+            </ul>
+          </div>
+          <a href="/admin/login" class="btn btn-primary" style="margin-top:14px">Administrator Login <span class="arrow">→</span></a>
+        </article>
+
+        <article class="card card-hover stack" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div class="stack-sm">
+            <div style="width:48px;height:48px;border-radius:var(--radius-md);background:var(--cbs-green-100);color:var(--cbs-green-900);display:grid;place-items:center" data-ico="user"></div>
+            <h2 style="margin:6px 0 0;font-size:22px">Teacher / Staff Login</h2>
+            <ul class="muted" style="margin:0;padding-left:18px;font-size:14px;line-height:1.7">
+              <li>Access authorized staff services</li>
+              <li>View assigned tasks and notices</li>
+              <li>Manage your own profile and password</li>
+            </ul>
+          </div>
+          <a href="/teacher/login" class="btn btn-outline" style="margin-top:14px">Teacher Login <span class="arrow">→</span></a>
+        </article>
+
+        <article class="card card-hover stack" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div class="stack-sm">
+            <div style="width:48px;height:48px;border-radius:var(--radius-md);background:var(--cbs-gold-soft);color:var(--cbs-gold-ink);display:grid;place-items:center" data-ico="userPlus"></div>
+            <h2 style="margin:6px 0 0;font-size:22px">New Teacher Registration</h2>
+            <ul class="muted" style="margin:0;padding-left:18px;font-size:14px;line-height:1.7">
+              <li>Apply for a teacher or staff account</li>
+              <li>Submit professional qualifications</li>
+              <li>Await school administrator approval</li>
+            </ul>
+          </div>
+          <a href="/teacher-registration" class="btn btn-gold" style="margin-top:14px">Register as Teacher <span class="arrow">→</span></a>
+        </article>
+      </div>
+
+      <div class="callout callout-info">
+        <div><strong>Looking for public school services?</strong> Visit <a href="/admissions" style="text-decoration:underline;font-weight:700">Online Admission Enquiry</a>, <a href="/admissions/track" style="text-decoration:underline;font-weight:700">Track Enquiry</a>, <a href="/tc-verification" style="text-decoration:underline;font-weight:700">TC Verification</a>, or <a href="/complaints" style="text-decoration:underline;font-weight:700">Grievance Portal</a> without signing in.</div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer" id="site-footer"></footer>
+<script type="module">
+  import { initPublicShell } from '/assets/js/components/shell.js';
+  import { icon } from '/assets/js/components/icons.js';
+  initPublicShell('staff-access');
+  document.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = icon(el.dataset.ico, 22); });
+</script>
+</body>
+</html>

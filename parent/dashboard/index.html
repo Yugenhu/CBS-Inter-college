@@ -2,94 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parent Portal (Preview) | CBS Inter College</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#123D35">
+<title>Service Retired | CBS Inter College</title>
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
-<link rel="stylesheet" href="/assets/css/erp.css">
 </head>
-<body>
-<div id="erpRoot"></div>
-<script type="module">
-  import { mountErpShell } from '/assets/js/components/erp-shell.js';
-  import { renderHomeworkView, renderExamsView, renderFeesView, renderComplaintsView, renderSimpleTablePanel, SAMPLE_NOTICES } from '/assets/js/modules/erp-views.js';
-  import { escapeHtml, formatDate } from '/assets/js/utils/validate.js';
-
-  const CHILDREN = [
-    { id: 'c1', name: 'Aarav Verma [Sample]', class: 'Class 10-A', att: '94%', avg: '81.6%', fee: 'Paid (Demo)' },
-    { id: 'c2', name: 'Meera Verma [Sample]', class: 'Class 6-B', att: '97%', avg: '86.0%', fee: 'Pending (Demo)' }
-  ];
-  let activeChild = CHILDREN[0];
-
-  const navItems = [
-    { group: 'Ward Overview' },
-    { id: 'overview', icon: '▦', label: 'Child Summary' },
-    { id: 'attendance', icon: '✓', label: 'Attendance' },
-    { id: 'homework', icon: '📝', label: 'Homework Overview' },
-    { id: 'results', icon: '📊', label: 'Academic Progress' },
-    { group: 'Office & Notices' },
-    { id: 'fees', icon: '₹', label: 'Fee Status' },
-    { id: 'notices', icon: '📢', label: 'School Notices' },
-    { id: 'complaints', icon: '⚑', label: 'Grievance Tracking' }
-  ];
-
-  const shell = mountErpShell({
-    role: 'parent',
-    roleTitle: 'Parent Portal',
-    userLabel: 'Rakesh Verma [Sample]',
-    avatarText: 'RV',
-    navItems,
-    initialSection: 'overview',
-    onSectionChange(id, content) {
-      const childBar = `
-        <div class="panel" style="padding:14px 18px">
-          <div class="row-between">
-            <div style="font-size:13px"><strong>Linked Child Selector (RLS-scoped in Stage B):</strong> Only authorized linked wards will be visible in production.</div>
-            <select id="childSelect" aria-label="Select linked child" style="min-height:44px;padding:8px 12px;border:1px solid var(--cbs-line-strong);border-radius:var(--radius-sm);background:#fff">
-              ${CHILDREN.map(c => `<option value="${c.id}" ${c.id === activeChild.id ? 'selected' : ''}>${escapeHtml(c.name)} · ${escapeHtml(c.class)}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-      `;
-
-      if (id === 'overview') {
-        content.innerHTML = `
-          <div class="erp-page-head"><div><h1>Parent Portal</h1><p>Module 23 · Monitoring linked ward attendance, progress &amp; notices (Sample Data)</p></div></div>
-          ${childBar}
-          <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-top"><span>Selected Ward</span><span class="kpi-ico">👤</span></div><div class="kpi-val" style="font-size:20px">${escapeHtml(activeChild.class)}</div><div class="kpi-sub">${escapeHtml(activeChild.name)}</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Attendance</span><span class="kpi-ico">✓</span></div><div class="kpi-val">${activeChild.att}</div><div class="kpi-sub">Sample session rate</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Score Average</span><span class="kpi-ico">📊</span></div><div class="kpi-val">${activeChild.avg}</div><div class="kpi-sub">Fictional preview</div></div>
-            <div class="kpi-card"><div class="kpi-top"><span>Fee Status</span><span class="kpi-ico">₹</span></div><div class="kpi-val" style="font-size:22px">${escapeHtml(activeChild.fee)}</div><div class="kpi-sub">Demo label</div></div>
-          </div>
-          <div class="panel"><div class="panel-head"><h2>Need to raise feedback?</h2><a href="/complaints" class="btn btn-outline btn-sm">Open Grievance Portal →</a></div><p class="muted" style="margin:0;font-size:14px">Submit or track feedback using reference IDs from the dedicated grievance portal.</p></div>
-        `;
-        content.querySelector('#childSelect').addEventListener('change', (e) => {
-          activeChild = CHILDREN.find(c => c.id === e.target.value) || CHILDREN[0];
-          shell.navigate('overview');
-        });
-      } else if (id === 'attendance') {
-        content.innerHTML = childBar + renderSimpleTablePanel({
-          title: `${activeChild.name} — Attendance`,
-          subtitle: 'Sample monthly summary',
-          columns: ['Month', 'Present', 'Absent', 'Leave', 'Rate'],
-          rows: [['October 2026', '23', '1', '0', '96%'], ['November 2026', '22', '1', '0', '95%'], ['December 2026', '17', '1', '0', '94%']]
-        });
-        content.querySelector('#childSelect')?.addEventListener('change', e => { activeChild = CHILDREN.find(c => c.id === e.target.value) || CHILDREN[0]; shell.navigate('attendance'); });
-      } else if (id === 'homework') renderHomeworkView(content, { canCreate: false, studentMode: true });
-      else if (id === 'results') renderExamsView(content, { studentMode: true });
-      else if (id === 'fees') renderFeesView(content);
-      else if (id === 'notices') {
-        content.innerHTML = renderSimpleTablePanel({ title: 'School Notices', columns: ['Title', 'Category', 'Date'], rows: SAMPLE_NOTICES.map(n => [`<strong>${escapeHtml(n.title)}</strong>`, escapeHtml(n.category), escapeHtml(formatDate(n.date))]) });
-      } else if (id === 'complaints') {
-        renderComplaintsView(content, { adminMode: false });
-      }
-    }
-  });
-</script>
+<body style="min-height:100svh;display:grid;place-items:center;padding:24px">
+  <div class="card stack" style="max-width:460px;text-align:center">
+    <img src="/assets/cbs-crest.png" alt="CBS crest" width="56" height="56" style="margin:auto">
+    <h1 style="margin:0;font-size:22px">Parent Portal Not Required</h1>
+    <p class="muted" style="margin:0;font-size:14px">Parents can submit and track admission enquiries and grievances directly without creating an account.</p>
+    <div class="row-wrap" style="justify-content:center">
+      <a href="/admissions/track" class="btn btn-primary">Track Admission</a>
+      <a href="/" class="btn btn-outline">Homepage</a>
+    </div>
+  </div>
 </body>
 </html>

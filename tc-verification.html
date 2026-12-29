@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transfer Certificate Verification | CBS Inter College</title>
-<meta name="description" content="Verify Transfer Certificate status at Chandra Bhan Singh Inter College. Stage A uses clearly watermarked fictional sample records only.">
+<meta name="description" content="Verify Transfer Certificate validity status at Chandra Bhan Singh Inter College.">
 <meta name="robots" content="noindex,follow">
 <meta name="theme-color" content="#123D35">
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/tc-verification">
@@ -24,44 +24,31 @@
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">TC Verification</span></nav>
       <div class="page-intro-grid">
         <h1>Transfer certificate <em>verification.</em></h1>
-        <p>Search by unique TC number to verify status. Sample demonstration records are watermarked and never represent real students.</p>
+        <p>Enter a Transfer Certificate reference number to verify validity status. Student personal details are kept private.</p>
       </div>
     </div>
   </section>
 
-  <!-- Module 12: TC Verification Portal -->
   <section class="section">
-    <div class="wrap stack-lg">
-      <div class="callout callout-preview">
-        <span class="callout-icon" aria-hidden="true">⚠</span>
-        <div><strong>Stage A Demonstration Only:</strong> Live verification connects to the school's secure database in Stage B. Test UI states with fictional sample codes: <code>CBS-SAMPLE-2026-001</code> (valid preview) or <code>CBS-SAMPLE-REVOKED-002</code> (invalid preview).</div>
-      </div>
-
-      <div class="card" style="max-width:760px">
+    <div class="wrap stack-lg" style="max-width:740px">
+      <div class="card">
         <form id="tcForm" class="stack-sm" novalidate>
-          <label for="tcInput" style="font-weight:700;font-size:14px">Unique Transfer Certificate (TC) Number</label>
+          <label for="tcInput" style="font-weight:700;font-size:14px">Transfer Certificate Reference Number</label>
           <div class="row-wrap">
-            <input type="text" id="tcInput" name="tcNumber" required placeholder="e.g. CBS-SAMPLE-2026-001" style="flex:1;min-width:220px;min-height:48px;padding:10px 14px;border:1px solid var(--cbs-line-strong);border-radius:var(--radius-sm);font-family:var(--font-mono)">
+            <input type="text" id="tcInput" required placeholder="Enter TC reference number" style="flex:1;min-width:220px;min-height:48px;padding:10px 14px;border:1px solid var(--cbs-line-strong);border-radius:var(--radius-sm);font-family:var(--font-mono)">
             <button type="submit" class="btn btn-primary" id="tcSubmitBtn">Verify TC</button>
-          </div>
-          <div class="row-wrap" style="font-size:12px">
-            <span class="muted">Quick test:</span>
-            <button type="button" class="btn btn-outline btn-compact" data-fill="CBS-SAMPLE-2026-001">Valid sample</button>
-            <button type="button" class="btn btn-outline btn-compact" data-fill="CBS-SAMPLE-REVOKED-002">Invalid sample</button>
-            <button type="button" class="btn btn-outline btn-compact" data-fill="CBS-UNKNOWN-999">Not found</button>
           </div>
         </form>
       </div>
-
-      <div id="tcResult" aria-live="polite" style="max-width:760px"></div>
+      <div id="tcResult" aria-live="polite"></div>
     </div>
   </section>
 </main>
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
-  import { api } from '/assets/js/services/index.js';
-  import { renderSkeletonCards, showToast } from '/assets/js/components/ui.js';
+  import { invokeEdge } from '/assets/js/services/supabase-client.js';
+  import { renderSkeletonCards } from '/assets/js/components/ui.js';
   import { escapeHtml, formatDate } from '/assets/js/utils/validate.js';
   initPublicShell('tc-verification');
 
@@ -69,60 +56,40 @@
   const out = document.getElementById('tcResult');
   const btn = document.getElementById('tcSubmitBtn');
 
-  document.querySelectorAll('[data-fill]').forEach(b => {
-    b.addEventListener('click', () => { input.value = b.dataset.fill; });
-  });
-
   document.getElementById('tcForm').addEventListener('submit', async e => {
     e.preventDefault();
+    const val = input.value.trim();
+    if (!val || val.length < 5) { out.innerHTML = `<div class="callout callout-danger">Please enter a valid TC reference number.</div>`; return; }
     btn.disabled = true; btn.textContent = 'Checking...';
     out.innerHTML = renderSkeletonCards(1);
-    const res = await api.verifyTc(input.value);
+    const res = await invokeEdge('tc-verify', { tcNumber: val });
     btn.disabled = false; btn.textContent = 'Verify TC';
 
-    if (res.state === 'invalid') {
-      out.innerHTML = `<div class="callout callout-danger"><strong>Invalid Input:</strong> ${escapeHtml(res.message)}</div>`;
+    if (res.data?.state === 'not_found' || res.status === 404) {
+      out.innerHTML = `<div class="callout callout-info"><strong>Record Not Found:</strong> No Transfer Certificate matched that reference number. For enquiries, contact the school office on +91 98382 80008.</div>`;
       return;
     }
-    if (res.state === 'not_found') {
-      out.innerHTML = `<div class="callout callout-info"><strong>Record Not Found:</strong> ${escapeHtml(res.message)} Real student certificates are only checked via the school office until Stage B launches.</div>`;
+    if (!res.ok || !res.data?.record) {
+      out.innerHTML = `<div class="callout callout-danger">${escapeHtml(res.data?.message || 'Verification unavailable right now.')}</div>`;
       return;
     }
-
-    const r = res.record;
-    const isValid = res.state === 'valid';
+    const r = res.data.record;
+    const isValid = res.data.state === 'valid';
     out.innerHTML = `
-      <div class="stack">
-        <div class="callout ${isValid ? 'callout-success' : 'callout-danger'}">
-          <span class="callout-icon">${isValid ? '✓' : '✕'}</span>
-          <div><strong>${isValid ? 'Sample Preview Matched (VALID STATE)' : 'Sample Preview Flagged (INVALID / REVOKED STATE)'}</strong><br>${escapeHtml(r.remarks)}</div>
+      <div class="card stack-sm" style="border-left:4px solid ${isValid ? 'var(--cbs-success)' : 'var(--cbs-danger)'}">
+        <div class="row-between">
+          <strong style="font-size:18px">Verification Result</strong>
+          <span class="badge ${isValid ? 'badge-success' : 'badge-danger'}">${escapeHtml(r.status)}</span>
         </div>
-        <div class="cert-preview">
-          <div class="cert-watermark" aria-hidden="true">SAMPLE PREVIEW<br>NOT AN OFFICIAL CERTIFICATE</div>
-          <div class="cert-header">
-            <img src="/assets/cbs-crest.png" alt="CBS crest" width="56" height="56">
-            <div>
-              <strong style="font-size:20px;display:block;color:var(--cbs-ink)">Chandra Bhan Singh Inter College</strong>
-              <span style="font-size:13px;color:var(--cbs-muted)">Itbahra, Gaur, Basti, Uttar Pradesh – 272163 · UDISE: 09550518726</span>
-            </div>
-          </div>
-          <dl class="cert-meta-grid">
-            <div><dt>TC Number</dt><dd><code>${escapeHtml(r.tcNumber)}</code></dd></div>
-            <div><dt>Verification Status</dt><dd><span class="badge ${isValid ? 'badge-success' : 'badge-danger'}">${escapeHtml(r.status)} (Demo)</span></dd></div>
-            <div><dt>Student Name</dt><dd>${escapeHtml(r.studentName)}</dd></div>
-            <div><dt>Father / Guardian</dt><dd>${escapeHtml(r.fatherName)}</dd></div>
-            <div><dt>Last Class Studied</dt><dd>${escapeHtml(r.classLastStudied)}</dd></div>
-            <div><dt>Session &amp; Issue Date</dt><dd>${escapeHtml(r.session)} · ${escapeHtml(formatDate(r.issueDate))}</dd></div>
-          </dl>
-          <div class="row-wrap no-print" style="margin-top:24px;border-top:1px solid var(--cbs-line);padding-top:16px">
-            <button type="button" class="btn btn-primary btn-sm" id="printTcBtn">Print preview</button>
-            <button type="button" class="btn btn-outline btn-sm" id="dlTcBtn">Download PDF info</button>
-          </div>
-        </div>
+        <dl class="cert-meta-grid" style="margin-top:6px">
+          <div><dt>TC Reference</dt><dd><code>${escapeHtml(r.tcNumber)}</code></dd></div>
+          <div><dt>Session</dt><dd>${escapeHtml(r.session)}</dd></div>
+          <div><dt>Issue Date</dt><dd>${escapeHtml(formatDate(r.issueDate))}</dd></div>
+          <div><dt>School Office Contact</dt><dd>${escapeHtml(r.officeContact || '+91 98382 80008')}</dd></div>
+        </dl>
+        <p class="muted" style="margin:6px 0 0;font-size:13px">To protect student privacy, full personal records are not shown publicly. Contact the school office with proper authorization for certified verification.</p>
       </div>
     `;
-    out.querySelector('#printTcBtn').addEventListener('click', () => window.print());
-    out.querySelector('#dlTcBtn').addEventListener('click', () => showToast('Official PDF download is disabled for Stage A sample records.', 'warning'));
   });
 </script>
 </body>

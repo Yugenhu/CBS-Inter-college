@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chandra Bhan Singh Inter College | Study. Grow. Rise.</title>
-<meta name="description" content="Explore Chandra Bhan Singh Inter College in Itbahra, Gaur, Basti: school information, academics, campus life, digital services and admission enquiries.">
+<meta name="description" content="Explore Chandra Bhan Singh Inter College in Itbahra, Gaur, Basti: school information, academics, campus life, notices and online admission enquiries.">
 <meta name="theme-color" content="#123D35">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/">
@@ -11,10 +11,8 @@
 <link rel="apple-touch-icon" href="/assets/cbs-crest.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Chandra Bhan Singh Inter College | Study. Grow. Rise.">
-<meta property="og:description" content="Explore Chandra Bhan Singh Inter College in Itbahra, Gaur, Basti: school information, academics, campus life and admission enquiries.">
+<meta property="og:description" content="Explore Chandra Bhan Singh Inter College in Itbahra, Gaur, Basti: school information, academics, campus life and online admission enquiries.">
 <meta property="og:image" content="https://cbs-inter-college.eatoniainfotech.workers.dev/assets/campus-poster.jpg">
-<meta property="og:image:alt" content="Illustrative campus visual preview">
-<meta property="og:image:width" content="1536"><meta property="og:image:height" content="864">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
@@ -38,7 +36,7 @@
         <h1 id="motto">Study. Grow. <i>Rise.</i></h1>
         <p>Learn with confidence and grow with purpose.</p>
         <div class="choices">
-          <a class="btn btn-gold" href="/admissions">Explore admissions <b>→</b></a>
+          <a class="btn btn-gold" href="/admissions">Admission enquiry <b>→</b></a>
           <a class="btn btn-outline" style="border-color:var(--cbs-cream);color:var(--cbs-cream)" href="/about">Our school <b>→</b></a>
         </div>
       </div>
@@ -51,16 +49,15 @@
     </div>
   </section>
 
-  <!-- Homepage Announcement Ticker (Module 04) -->
-  <div class="ticker-bar" role="region" aria-label="Latest announcement preview">
+  <!-- Live Announcement Ticker (synced from school_settings) -->
+  <div class="ticker-bar" role="region" aria-label="School announcement">
     <div class="wrap ticker-inner">
-      <span class="ticker-label">Demo</span>
-      <span class="ticker-text">[Demo] Admissions open enquiry for Session 2026–27 (Playway – Class XII) · Pre-Board schedule demo notice published.</span>
+      <span class="ticker-label">Notice</span>
+      <span class="ticker-text" id="liveTicker">Admissions enquiry open for Session 2026–27 (Playway – Class XII).</span>
       <a class="ticker-link" href="/notices">View notices →</a>
     </div>
   </div>
 
-  <!-- Quick Route Discovery -->
   <section class="section">
     <div class="wrap">
       <div class="section-head">
@@ -68,69 +65,63 @@
           <span class="eyebrow">Discover CBS</span>
           <h2>Find your <em>next step.</em></h2>
         </div>
-        <p>Explore our school profile, academic programmes, campus life and digital services.</p>
+        <p>Explore our school profile, academic programmes, campus life and public services.</p>
       </div>
       <div class="link-grid">
         <a class="route-card" href="/about"><h3>Our School</h3><p>Our story, values and community.</p><i>→</i></a>
         <a class="route-card" href="/academics"><h3>Academics</h3><p>Playway to Class XII programmes.</p><i>→</i></a>
         <a class="route-card" href="/campus"><h3>Campus Life</h3><p>Activities and campus essentials.</p><i>→</i></a>
-        <a class="route-card" href="/admissions"><h3>Admissions</h3><p>Enquire about your next class.</p><i>→</i></a>
+        <a class="route-card" href="/admissions"><h3>Admissions</h3><p>Submit an enquiry online.</p><i>→</i></a>
       </div>
     </div>
   </section>
 
-  <!-- Digital Services & Portals Overview -->
   <section class="section section-alt">
     <div class="wrap">
       <div class="section-head">
         <div>
-          <span class="eyebrow">Digital platform</span>
-          <h2>School services, <em>simplified.</em></h2>
+          <span class="eyebrow">School services</span>
+          <h2>Helpful resources, <em>all in one place.</em></h2>
         </div>
-        <p>Access public school utilities or preview the Stage A role-based ERP workspaces.</p>
+        <p>Access notices, calendar, fee schedule and verification services without creating an account.</p>
       </div>
       <div class="grid-3">
         <a class="card card-hover stack-sm" href="/notices">
-          <span class="badge badge-gold badge-plain" style="justify-self:start">Module 04</span>
-          <h3 style="margin:0;font-size:20px">Notice Board &amp; Circulars</h3>
-          <p class="muted" style="margin:0;font-size:14px">Dated announcements, examination schedules, pinned alerts and archive filters.</p>
+          <h3 style="margin:0;font-size:20px">Notice Board</h3>
+          <p class="muted" style="margin:0;font-size:14px">Latest announcements, examination schedules, holidays and circulars.</p>
         </a>
         <a class="card card-hover stack-sm" href="/calendar">
-          <span class="badge badge-gold badge-plain" style="justify-self:start">Module 07</span>
           <h3 style="margin:0;font-size:20px">Academic Calendar</h3>
-          <p class="muted" style="margin:0;font-size:14px">Monthly &amp; yearly calendar layout with holiday, event and exam indicators.</p>
+          <p class="muted" style="margin:0;font-size:14px">Important school dates, holidays and examination windows.</p>
+        </a>
+        <a class="card card-hover stack-sm" href="/admissions/track">
+          <h3 style="margin:0;font-size:20px">Track Admission Enquiry</h3>
+          <p class="muted" style="margin:0;font-size:14px">Check the status of your enquiry using your reference number.</p>
         </a>
         <a class="card card-hover stack-sm" href="/tc-verification">
-          <span class="badge badge-green badge-plain" style="justify-self:start">Module 12</span>
           <h3 style="margin:0;font-size:20px">TC Verification</h3>
-          <p class="muted" style="margin:0;font-size:14px">Search Transfer Certificate numbers with valid, invalid and preview states.</p>
+          <p class="muted" style="margin:0;font-size:14px">Verify the validity of Transfer Certificate references securely.</p>
         </a>
         <a class="card card-hover stack-sm" href="/documents">
-          <span class="badge badge-green badge-plain" style="justify-self:start">Module 13</span>
-          <h3 style="margin:0;font-size:20px">Digital Document Centre</h3>
-          <p class="muted" style="margin:0;font-size:14px">Centralized hub for admission forms, policies, fee circulars and calendars.</p>
+          <h3 style="margin:0;font-size:20px">Document Centre</h3>
+          <p class="muted" style="margin:0;font-size:14px">Download approved forms, circulars, fee schedules and policies.</p>
         </a>
         <a class="card card-hover stack-sm" href="/complaints">
-          <span class="badge badge-info badge-plain" style="justify-self:start">Modules 10 &amp; 29</span>
-          <h3 style="margin:0;font-size:20px">Grievance &amp; Tracking</h3>
-          <p class="muted" style="margin:0;font-size:14px">Submit feedback or preview reference-number status tracking workflows.</p>
-        </a>
-        <a class="card card-hover stack-sm" href="/staff-login">
-          <span class="badge badge-neutral badge-plain" style="justify-self:start">ERP Preview</span>
-          <h3 style="margin:0;font-size:20px">School ERP Portals</h3>
-          <p class="muted" style="margin:0;font-size:14px">Preview Principal, Admin, Teacher, Student &amp; Parent dashboard interfaces.</p>
+          <h3 style="margin:0;font-size:20px">Grievance Portal</h3>
+          <p class="muted" style="margin:0;font-size:14px">Submit feedback or track an existing grievance reference number.</p>
         </a>
       </div>
     </div>
   </section>
-
-  <!-- Keep these homepage sections hidden until school-approved content is supplied. Do not publish invented content. -->
-  <section class="section pending-content" id="principal-message" hidden><div class="wrap"><h2>Principal's message</h2><!-- Approved name, message and portrait --></div></section>
-  <section class="section pending-content" id="notices" hidden><div class="wrap"><h2>Notices</h2><!-- Official dated notices and documents --></div></section>
-  <section class="section pending-content" id="facilities" hidden><div class="wrap"><h2>Facilities</h2><!-- Confirmed facilities and authentic images --></div></section>
-  <section class="section pending-content" id="gallery" hidden><div class="wrap"><h2>Gallery</h2><!-- Approved gallery photographs and captions --></div></section>
 </main>
 <footer class="footer" id="site-footer"></footer>
-<script type="module">import { initPublicShell } from '/assets/js/components/shell.js'; initPublicShell('home');</script>
+<script type="module">
+  import { initPublicShell } from '/assets/js/components/shell.js';
+  import { getPublicSchoolSettings } from '/assets/js/services/supabase-client.js';
+  initPublicShell('home');
+  getPublicSchoolSettings().then(s => {
+    if (s?.ticker_text) document.getElementById('liveTicker').textContent = s.ticker_text;
+  }).catch(() => {});
+</script>
 </body>
 </html>

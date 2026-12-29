@@ -2,8 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teacher Registration | CBS Inter College</title>
-<meta name="description" content="Faculty onboarding and registration preview for Chandra Bhan Singh Inter College (pending admin approval workflow).">
+<title>New Teacher Registration | CBS Inter College</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#123D35">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
@@ -19,35 +18,29 @@
   <aside class="auth-brand-panel">
     <a href="/" class="brand">
       <img src="/assets/cbs-crest.png" alt="CBS crest" width="48" height="48" class="crest school-crest">
-      <span class="brandname" style="color:var(--cbs-cream)">Chandra Bhan Singh<br>Inter College<small style="color:var(--cbs-gold)">Faculty Onboarding</small></span>
+      <span class="brandname" style="color:var(--cbs-cream)">Chandra Bhan Singh<br>Inter College<small style="color:var(--cbs-gold)">Faculty Application</small></span>
     </a>
     <div>
-      <span class="eyebrow" style="color:var(--cbs-gold)">Module 15 · Teacher Registration</span>
-      <h1>Join the CBS <em>teaching workflow.</em></h1>
-      <p>Structured faculty onboarding with personal details, qualifications, class preferences, document upload slot, and administrator approval gate.</p>
+      <span class="eyebrow" style="color:var(--cbs-gold)">New Teacher Registration</span>
+      <h1>Apply for a <em>staff account.</em></h1>
+      <p>Submit your details to request a teacher account. All applications remain pending until explicitly reviewed and approved by the school Administrator.</p>
     </div>
-    <a href="/staff-login" style="color:var(--cbs-gold);font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center">← Back to Staff Login</a>
+    <a href="/staff-access" style="color:var(--cbs-gold);font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center">← Back to Staff Access</a>
   </aside>
 
   <main class="auth-form-panel">
     <div class="auth-card wide stack">
-      <div>
-        <span class="badge badge-gold badge-plain">Stage A Simulation</span>
-        <h2 style="margin:8px 0 4px;font-size:24px">Faculty Onboarding Request</h2>
+      <div class="tab-group" role="tablist">
+        <button type="button" class="tab-btn active" id="tabApply" role="tab" aria-selected="true">Apply Now</button>
+        <button type="button" class="tab-btn" id="tabCheck" role="tab" aria-selected="false">Check Application Status</button>
       </div>
 
-      <div class="step-bar" aria-label="Registration steps">
-        <div class="step-dot active" id="sd1">1. Personal</div>
-        <div class="step-dot" id="sd2">2. Qualifications</div>
-        <div class="step-dot" id="sd3">3. Review</div>
-      </div>
-
-      <form id="regForm" novalidate class="stack">
-        <!-- Step 1 -->
-        <div id="step1" class="form-grid">
+      <div id="applyPanel" class="stack">
+        <p class="muted" style="margin:0;font-size:14px">We do not request Aadhaar numbers or sensitive personal IDs. Account access is granted only after Administrator approval.</p>
+        <form id="regForm" novalidate class="form-grid">
           <div class="field span-2">
             <label for="fullName">Full name <span class="req">*</span></label>
-            <input id="fullName" name="fullName" required placeholder="Enter full name">
+            <input id="fullName" name="fullName" required maxlength="120" placeholder="Enter your full name">
             <span class="field-error" data-error-for="fullName"></span>
           </div>
           <div class="field">
@@ -57,135 +50,157 @@
           </div>
           <div class="field">
             <label for="phone">Mobile number <span class="req">*</span></label>
-            <input id="phone" name="phone" type="tel" required placeholder="10-digit mobile">
+            <input id="phone" name="phone" type="tel" required placeholder="10-digit mobile number">
             <span class="field-error" data-error-for="phone"></span>
           </div>
-          <div class="span-2 row-wrap" style="justify-content:flex-end">
-            <button type="button" class="btn btn-primary" id="toStep2">Next: Qualifications →</button>
-          </div>
-        </div>
-
-        <!-- Step 2 -->
-        <div id="step2" class="form-grid" hidden>
           <div class="field">
-            <label for="qual">Highest qualification <span class="req">*</span></label>
-            <input id="qual" name="qualification" required placeholder="e.g. M.Sc., B.Ed.">
-            <span class="field-error" data-error-for="qual"></span>
-          </div>
-          <div class="field">
-            <label for="dept">Department preference <span class="req">*</span></label>
-            <select id="dept" name="department" required>
-              <option value="">Choose department</option>
-              <option>Science</option><option>Languages</option><option>Humanities</option><option>Mathematics</option><option>Primary</option>
+            <label for="designation">Requested position <span class="req">*</span></label>
+            <select id="designation" name="designation" required>
+              <option value="">Choose position</option>
+              <option>Assistant Teacher</option>
+              <option>Senior Lecturer</option>
+              <option>Lecturer</option>
+              <option>Primary Teacher</option>
+              <option>Lab / Computer Staff</option>
+              <option>Office Staff</option>
             </select>
-            <span class="field-error" data-error-for="dept"></span>
+            <span class="field-error" data-error-for="designation"></span>
           </div>
           <div class="field">
-            <label for="subjects">Subject preferences <span class="req">*</span></label>
+            <label for="qualification">Educational qualifications <span class="req">*</span></label>
+            <input id="qualification" name="qualification" required placeholder="e.g. M.Sc., B.Ed.">
+            <span class="field-error" data-error-for="qualification"></span>
+          </div>
+          <div class="field">
+            <label for="subjects">Subjects <span class="req">*</span></label>
             <input id="subjects" name="subjects" required placeholder="e.g. Physics, Mathematics">
             <span class="field-error" data-error-for="subjects"></span>
           </div>
           <div class="field">
-            <label for="classes">Class &amp; section preference <span class="req">*</span></label>
-            <select id="classes" name="classes" required>
-              <option value="">Choose wing</option>
-              <option>Playway – Class 5</option><option>Classes 6 – 8</option><option>Classes 9 – 10</option><option>Classes 11 – 12 (Science)</option><option>Classes 11 – 12 (Arts)</option>
-            </select>
-            <span class="field-error" data-error-for="classes"></span>
+            <label for="experienceYears">Teaching experience</label>
+            <input id="experienceYears" name="experienceYears" placeholder="e.g. 3 years (optional)">
+          </div>
+          <div class="field">
+            <label for="password">Create password <span class="req">*</span></label>
+            <input id="password" name="password" type="password" required minlength="8" placeholder="Minimum 8 characters">
+            <div class="progress-track" style="margin-top:4px"><div class="progress-fill" id="pwdBar" style="width:0%"></div></div>
+            <span class="field-hint" id="pwdLbl">Strength check</span>
+            <span class="field-error" data-error-for="password"></span>
+          </div>
+          <div class="field">
+            <label for="confirmPwd">Confirm password <span class="req">*</span></label>
+            <input id="confirmPwd" name="confirmPwd" type="password" required data-match="password" placeholder="Repeat password">
+            <span class="field-error" data-error-for="confirmPwd"></span>
           </div>
           <div class="field span-2">
-            <label for="docs">Qualification certificates (UI preview only — not uploaded)</label>
-            <input id="docs" name="docs" type="file" multiple accept=".pdf,.jpg,.jpeg,.png">
-            <span class="field-hint">Stored in private Supabase bucket after Stage B approval.</span>
+            <label class="checkbox-row"><input type="checkbox" id="terms" name="terms" required> I confirm the details provided are accurate and understand my account requires Administrator approval.</label>
+            <span class="field-error" data-error-for="terms"></span>
           </div>
-          <div class="span-2 row-between">
-            <button type="button" class="btn btn-outline" id="backStep1">← Back</button>
-            <button type="button" class="btn btn-primary" id="toStep3">Review details →</button>
+          <div class="span-2">
+            <button type="submit" class="btn btn-primary" id="submitRegBtn">Submit Application</button>
           </div>
-        </div>
+        </form>
+        <div id="regOut" role="status"></div>
+      </div>
 
-        <!-- Step 3 -->
-        <div id="step3" class="stack" hidden>
-          <div id="regReviewBody"></div>
-          <div class="row-between">
-            <button type="button" class="btn btn-outline" id="backStep2">← Edit</button>
-            <button type="submit" class="btn btn-primary" id="submitRegBtn">Submit for Approval (Simulated)</button>
+      <div id="checkPanel" class="stack" hidden>
+        <p class="muted" style="margin:0;font-size:14px">Enter your application reference number and registered email address.</p>
+        <form id="checkForm" novalidate class="form-grid">
+          <div class="field">
+            <label for="chkRef">Application Reference <span class="req">*</span></label>
+            <input id="chkRef" name="ref" required placeholder="CBS-TCH-XXXXXXXX">
           </div>
-        </div>
-      </form>
-      <div id="regSuccess" hidden></div>
+          <div class="field">
+            <label for="chkEmail">Registered Email <span class="req">*</span></label>
+            <input id="chkEmail" name="email" type="email" required placeholder="you@example.com">
+          </div>
+          <div class="span-2"><button type="submit" class="btn btn-primary" id="chkBtn">Check Status</button></div>
+        </form>
+        <div id="chkOut" role="status"></div>
+      </div>
     </div>
   </main>
 </div>
 <script type="module">
-  import { validateForm, escapeHtml } from '/assets/js/utils/validate.js';
-  import { api } from '/assets/js/services/index.js';
+  import { invokeEdge } from '/assets/js/services/supabase-client.js';
+  import { validateForm, checkPasswordStrength, escapeHtml, formatDate } from '/assets/js/utils/validate.js';
+  import { statusBadgeClass } from '/assets/js/components/ui.js';
 
-  const s1 = document.getElementById('step1'), s2 = document.getElementById('step2'), s3 = document.getElementById('step3');
-  const sd1 = document.getElementById('sd1'), sd2 = document.getElementById('sd2'), sd3 = document.getElementById('sd3');
-  const form = document.getElementById('regForm');
+  const tabApply = document.getElementById('tabApply');
+  const tabCheck = document.getElementById('tabCheck');
+  const applyPanel = document.getElementById('applyPanel');
+  const checkPanel = document.getElementById('checkPanel');
+  const setTab = (isApply) => {
+    tabApply.classList.toggle('active', isApply); tabApply.setAttribute('aria-selected', String(isApply));
+    tabCheck.classList.toggle('active', !isApply); tabCheck.setAttribute('aria-selected', String(!isApply));
+    applyPanel.hidden = !isApply; checkPanel.hidden = isApply;
+  };
+  tabApply.addEventListener('click', () => setTab(true));
+  tabCheck.addEventListener('click', () => setTab(false));
 
-  function setStep(n) {
-    s1.hidden = n !== 1; s2.hidden = n !== 2; s3.hidden = n !== 3;
-    sd1.className = 'step-dot ' + (n === 1 ? 'active' : 'done');
-    sd2.className = 'step-dot ' + (n === 2 ? 'active' : n > 2 ? 'done' : '');
-    sd3.className = 'step-dot ' + (n === 3 ? 'active' : '');
-  }
-
-  function validateGroup(el) {
-    const inputs = [...el.querySelectorAll('input,select')].filter(i => i.type !== 'file');
-    let ok = true;
-    inputs.forEach(i => {
-      const errEl = form.querySelector(`[data-error-for="${i.id}"]`);
-      const bad = i.required && !i.value.trim();
-      if (bad) { ok = false; i.setAttribute('aria-invalid', 'true'); if (errEl) errEl.textContent = 'This field is required.'; }
-      else { i.removeAttribute('aria-invalid'); if (errEl) errEl.textContent = ''; }
-    });
-    return ok;
-  }
-
-  document.getElementById('toStep2').addEventListener('click', () => { if (validateGroup(s1)) setStep(2); });
-  document.getElementById('backStep1').addEventListener('click', () => setStep(1));
-  document.getElementById('backStep2').addEventListener('click', () => setStep(2));
-  document.getElementById('toStep3').addEventListener('click', () => {
-    if (!validateGroup(s2)) return;
-    document.getElementById('regReviewBody').innerHTML = `
-      <dl class="cert-meta-grid">
-        <div><dt>Name</dt><dd>${escapeHtml(form.fullName.value)}</dd></div>
-        <div><dt>Email / Mobile</dt><dd>${escapeHtml(form.email.value)} · ${escapeHtml(form.phone.value)}</dd></div>
-        <div><dt>Qualification</dt><dd>${escapeHtml(form.qualification.value)}</dd></div>
-        <div><dt>Department</dt><dd>${escapeHtml(form.department.value)}</dd></div>
-        <div><dt>Subjects</dt><dd>${escapeHtml(form.subjects.value)}</dd></div>
-        <div><dt>Class Wing</dt><dd>${escapeHtml(form.classes.value)}</dd></div>
-      </dl>
-    `;
-    setStep(3);
+  document.getElementById('password').addEventListener('input', e => {
+    const r = checkPasswordStrength(e.target.value);
+    const bar = document.getElementById('pwdBar');
+    bar.style.width = r.percent + '%'; bar.style.background = r.color;
+    document.getElementById('pwdLbl').textContent = `Strength: ${r.label}`;
   });
 
-  form.addEventListener('submit', async e => {
+  document.getElementById('regForm').addEventListener('submit', async e => {
     e.preventDefault();
+    const form = e.target;
+    const out = document.getElementById('regOut');
     const btn = document.getElementById('submitRegBtn');
-    btn.disabled = true; btn.textContent = 'Simulating...';
-    const res = await api.simulateTeacherRegistration({
+    if (!validateForm(form)) return;
+    btn.disabled = true; btn.textContent = 'Submitting application...';
+    const res = await invokeEdge('register-teacher', {
       fullName: form.fullName.value.trim(),
       email: form.email.value.trim(),
       phone: form.phone.value.trim(),
+      designation: form.designation.value,
       qualification: form.qualification.value.trim(),
-      department: form.department.value,
       subjects: form.subjects.value.trim(),
-      classes: form.classes.value
+      experienceYears: form.experienceYears.value.trim(),
+      password: form.password.value
     });
+    btn.disabled = false; btn.textContent = 'Submit Application';
+    if (!res.ok) {
+      out.innerHTML = `<div class="callout callout-danger">${escapeHtml(res.data?.error || 'Registration failed.')}</div>`;
+      return;
+    }
     form.hidden = true;
-    const okBox = document.getElementById('regSuccess');
-    okBox.hidden = false;
-    okBox.innerHTML = `
-      <div class="callout callout-preview">
-        <span class="callout-icon">✓</span>
-        <div><strong>${escapeHtml(res.status)}</strong><br>Demo reference: <code>${escapeHtml(res.ref)}</code>. No real account or file upload was created during Stage A.</div>
+    out.innerHTML = `
+      <div class="card card-cream stack-sm">
+        <span class="badge badge-warning" style="justify-self:start">Pending Approval</span>
+        <h2 style="margin:4px 0 0;font-size:22px">Application Submitted Successfully</h2>
+        <p style="margin:0">Your reference number: <strong style="font-family:var(--font-mono)">${escapeHtml(res.data.ref)}</strong></p>
+        <p class="muted" style="margin:0;font-size:14px">Your application is awaiting review and approval by the CBS Inter College Administrator. Staff access remains disabled until approved. For questions, call +91 98382 80008.</p>
+        <div class="row-wrap"><a href="/teacher/login" class="btn btn-primary btn-sm">Go to Teacher Login</a><button type="button" class="btn btn-outline btn-sm" id="copyRefBtn">Copy reference</button></div>
       </div>
-      <div class="row-wrap" style="margin-top:16px">
-        <a href="/admin/dashboard#approvals" class="btn btn-primary btn-sm">Preview Admin Approvals queue →</a>
-        <a href="/" class="btn btn-outline btn-sm">Back to home</a>
+    `;
+    out.querySelector('#copyRefBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(res.data.ref);
+      out.querySelector('#copyRefBtn').textContent = 'Copied!';
+    });
+  });
+
+  document.getElementById('checkForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.target;
+    const out = document.getElementById('chkOut');
+    const btn = document.getElementById('chkBtn');
+    btn.disabled = true; btn.textContent = 'Checking...';
+    const res = await invokeEdge('check-teacher-status', { ref: form.ref.value.trim(), email: form.email.value.trim() });
+    btn.disabled = false; btn.textContent = 'Check Status';
+    if (!res.ok || !res.data?.found) {
+      out.innerHTML = `<div class="callout callout-danger">${escapeHtml(res.data?.message || 'No matching application found.')}</div>`;
+      return;
+    }
+    const app = res.data.application;
+    out.innerHTML = `
+      <div class="card card-cream stack-sm">
+        <div class="row-between"><code>${escapeHtml(app.ref)}</code><span class="badge ${statusBadgeClass(app.status.replace('_',' '))}">${escapeHtml(app.status.replace(/_/g,' '))}</span></div>
+        <p class="muted" style="margin:0;font-size:13px">Submitted: ${escapeHtml(formatDate(app.submittedAt))}</p>
+        ${app.note ? `<div class="callout callout-info" style="font-size:13px">${escapeHtml(app.note)}</div>` : ''}
       </div>
     `;
   });
