@@ -1,13 +1,13 @@
 /* ==========================================================================
-   CBS Inter College — Supabase Public Frontend Configuration
-   IMPORTANT: Only ever put the Project URL and PUBLIC PUBLISHABLE (anon) key
-   here. NEVER place SUPABASE_SERVICE_ROLE_KEY or secret keys in frontend code!
-   Leave blank to keep Stage A simulation mode active automatically.
+   CBS Inter College — Supabase Public Frontend Configuration (LIVE)
+   Contains ONLY the public Project URL and modern Publishable Key.
+   NO secret or service_role keys exist anywhere in frontend code.
+   All database access is protected by PostgreSQL Row Level Security (RLS).
    ========================================================================== */
 
 export const SUPABASE_CONFIG = Object.freeze({
-  url: '', // e.g. 'https://<your-project-ref>.supabase.co'
-  publishableKey: '', // Supabase Publishable / anon key ONLY
+  url: 'https://ystwnwcrzqrfaepxrhmp.supabase.co',
+  publishableKey: 'sb_publishable_Bc0MuRqVjbWWJQ6rlKglug_-JYaYIZu',
   sdkCdn: 'https://esm.sh/@supabase/supabase-js@2.49.1'
 });
 

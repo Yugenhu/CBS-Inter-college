@@ -119,7 +119,7 @@
 </div>
 <script type="module">
   import { validateForm, escapeHtml } from '/assets/js/utils/validate.js';
-  import { mockService } from '/assets/js/services/mock-adapter.js';
+  import { api } from '/assets/js/services/index.js';
 
   const s1 = document.getElementById('step1'), s2 = document.getElementById('step2'), s3 = document.getElementById('step3');
   const sd1 = document.getElementById('sd1'), sd2 = document.getElementById('sd2'), sd3 = document.getElementById('sd3');
@@ -166,7 +166,15 @@
     e.preventDefault();
     const btn = document.getElementById('submitRegBtn');
     btn.disabled = true; btn.textContent = 'Simulating...';
-    const res = await mockService.simulateTeacherRegistration({ fullName: form.fullName.value });
+    const res = await api.simulateTeacherRegistration({
+      fullName: form.fullName.value.trim(),
+      email: form.email.value.trim(),
+      phone: form.phone.value.trim(),
+      qualification: form.qualification.value.trim(),
+      department: form.department.value,
+      subjects: form.subjects.value.trim(),
+      classes: form.classes.value
+    });
     form.hidden = true;
     const okBox = document.getElementById('regSuccess');
     okBox.hidden = false;
