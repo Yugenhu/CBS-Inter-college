@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/gallery">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css">
@@ -23,52 +23,39 @@
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/campus">Campus Life</a><span aria-hidden="true">/</span><span aria-current="page">Gallery</span></nav>
       <div class="page-intro-grid">
         <h1>Campus <em>gallery.</em></h1>
-        <p>Filterable photo showcase with full-screen keyboard-accessible lightbox (click any photo to expand).</p>
+        <p>Approved photographs from campus life, classrooms, sports and school events. Click any photo to open the full-screen lightbox.</p>
       </div>
     </div>
   </section>
 
-  <!-- Module 05: Campus Gallery (Real Local Demo Photos) -->
   <section class="section">
     <div class="wrap stack-lg">
-      <div class="callout callout-preview">
-        <span class="callout-icon" aria-hidden="true">i</span>
-        <div><strong>Demo Gallery Visuals:</strong> Stock demo photographs are displayed alongside the existing campus preview. Replace with official school-approved photographs before final publication.</div>
-      </div>
-
+      <div id="galNotice"></div>
       <div class="chip-group" id="galleryFilters" role="group" aria-label="Filter gallery by category">
         <button type="button" class="chip active" data-cat="All" aria-pressed="true">All</button>
         <button type="button" class="chip" data-cat="Campus" aria-pressed="false">Campus</button>
         <button type="button" class="chip" data-cat="Classrooms" aria-pressed="false">Classrooms</button>
-        <button type="button" class="chip" data-cat="Labs" aria-pressed="false">Labs &amp; Library</button>
         <button type="button" class="chip" data-cat="Sports" aria-pressed="false">Sports</button>
         <button type="button" class="chip" data-cat="Cultural" aria-pressed="false">Cultural</button>
+        <button type="button" class="chip" data-cat="Events" aria-pressed="false">Events</button>
       </div>
-
-      <div class="gallery-grid" id="galleryGrid"></div>
+      <div id="galleryGrid" aria-live="polite"></div>
     </div>
   </section>
 </main>
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
+  import { getSupabase, storagePublicUrl } from '/assets/js/services/supabase-client.js';
+  import { renderEmptyState, renderSkeletonCards } from '/assets/js/components/ui.js';
   import { escapeHtml } from '/assets/js/utils/validate.js';
   initPublicShell('gallery');
 
-  const ITEMS = [
-    { id: 1, cat: 'Campus', title: 'Campus Exterior Preview', desc: 'Existing campus visual · subject to school verification', img: '/assets/campus-poster.webp', label: 'Campus Preview' },
-    { id: 2, cat: 'Classrooms', title: 'Interactive Classroom Hall', desc: 'Demo stock photo illustrating structured classroom learning', img: '/assets/demo/demo-classroom.jpg', label: 'Demo Photo' },
-    { id: 3, cat: 'Labs', title: 'School Library & Reading Shelves', desc: 'Demo stock photo representing academic book collections', img: '/assets/demo/demo-library.jpg', label: 'Demo Photo' },
-    { id: 4, cat: 'Labs', title: 'Science Laboratory Setup', desc: 'Demo stock photo representing practical chemistry & science lab', img: '/assets/demo/demo-science-lab.jpg', label: 'Demo Photo' },
-    { id: 5, cat: 'Labs', title: 'Computer Education Session', desc: 'Demo stock photo illustrating digital literacy learning', img: '/assets/demo/demo-computer.jpg', label: 'Demo Photo' },
-    { id: 6, cat: 'Sports', title: 'Sports & Athletics Ground', desc: 'Demo stock photo representing student sports activities', img: '/assets/demo/demo-sports.jpg', label: 'Demo Photo' },
-    { id: 7, cat: 'Cultural', title: 'Annual Function & Cultural Stage', desc: 'Demo stock photo illustrating festive school celebrations', img: '/assets/demo/demo-cultural.jpg', label: 'Demo Photo' },
-    { id: 8, cat: 'Classrooms', title: 'Student Learning Portrait', desc: 'Illustrative portrait visual · awaiting school consent', img: '/assets/student-portrait.jpg', label: 'Illustrative' }
-  ];
-
+  let items = [];
   let activeCat = 'All';
-  let visibleList = ITEMS;
+  let visibleList = [];
   const grid = document.getElementById('galleryGrid');
+  const noticeEl = document.getElementById('galNotice');
 
   function openLightbox(idx) {
     let cur = idx;
@@ -83,34 +70,31 @@
       const it = visibleList[cur];
       lb.innerHTML = `
         <div class="lightbox-top">
-          <span style="font-size:13px;font-weight:700">${cur + 1} / ${visibleList.length} · ${escapeHtml(it.cat)}</span>
+          <span style="font-size:13px;font-weight:700">${cur + 1} / ${visibleList.length} · ${escapeHtml(it.category)}</span>
           <button type="button" class="lightbox-nav-btn" id="lbClose" aria-label="Close lightbox">&times;</button>
         </div>
         <div class="lightbox-stage">
           <button type="button" class="lightbox-nav-btn lightbox-prev" id="lbPrev" aria-label="Previous image">‹</button>
-          <div class="lightbox-media"><img src="${it.img}" alt="${escapeHtml(it.title)}"></div>
+          <div class="lightbox-media"><img src="${escapeHtml(it.url)}" alt="${escapeHtml(it.title)}"></div>
           <button type="button" class="lightbox-nav-btn lightbox-next" id="lbNext" aria-label="Next image">›</button>
         </div>
-        <div class="lightbox-foot"><strong>${escapeHtml(it.title)}</strong> — ${escapeHtml(it.desc)}</div>
+        <div class="lightbox-foot"><strong>${escapeHtml(it.title)}</strong>${it.caption ? ' — ' + escapeHtml(it.caption) : ''}</div>
       `;
       lb.querySelector('#lbClose').addEventListener('click', close);
       lb.querySelector('#lbPrev').addEventListener('click', () => { cur = (cur - 1 + visibleList.length) % visibleList.length; renderLb(); });
       lb.querySelector('#lbNext').addEventListener('click', () => { cur = (cur + 1) % visibleList.length; renderLb(); });
     };
-
     const onKey = (e) => {
       if (e.key === 'Escape') close();
       if (e.key === 'ArrowRight') { cur = (cur + 1) % visibleList.length; renderLb(); }
       if (e.key === 'ArrowLeft') { cur = (cur - 1 + visibleList.length) % visibleList.length; renderLb(); }
     };
-
     const close = () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
       lb.remove();
       prevFocus?.focus();
     };
-
     document.body.appendChild(lb);
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey);
@@ -119,16 +103,31 @@
   }
 
   function renderGrid() {
-    visibleList = ITEMS.filter(i => activeCat === 'All' || i.cat === activeCat);
+    if (!items.length) {
+      grid.className = '';
+      grid.innerHTML = renderEmptyState({
+        icon: '🖼',
+        title: 'Official gallery photographs awaiting upload',
+        message: 'Authorized campus, classroom, sports and event photos uploaded in the Admin Panel will appear here automatically.'
+      });
+      return;
+    }
+    visibleList = items.filter(i => activeCat === 'All' || i.category === activeCat);
+    if (!visibleList.length) {
+      grid.className = '';
+      grid.innerHTML = renderEmptyState({ icon: '⌕', title: 'No photos in this category', message: 'Try selecting All categories.' });
+      return;
+    }
+    grid.className = 'gallery-grid';
     grid.innerHTML = visibleList.map((it, idx) => `
       <button type="button" class="gallery-tile" data-idx="${idx}" aria-label="View ${escapeHtml(it.title)}">
         <div class="gallery-thumb">
-          <img src="${it.img}" alt="${escapeHtml(it.title)}" loading="lazy">
-          <span class="gallery-thumb-tag">${escapeHtml(it.label)}</span>
+          <img src="${escapeHtml(it.url)}" alt="${escapeHtml(it.title)}" loading="lazy">
+          ${it.badge ? `<span class="gallery-thumb-tag">${escapeHtml(it.badge)}</span>` : ''}
         </div>
         <div class="gallery-caption">
           <strong>${escapeHtml(it.title)}</strong>
-          <span>${escapeHtml(it.cat)} · ${escapeHtml(it.desc)}</span>
+          <span>${escapeHtml(it.category)}${it.caption ? ' · ' + escapeHtml(it.caption) : ''}</span>
         </div>
       </button>
     `).join('');
@@ -148,7 +147,33 @@
     });
     renderGrid();
   });
-  renderGrid();
+
+  grid.innerHTML = renderSkeletonCards(3);
+  try {
+    const sb = await getSupabase();
+    const { data, error } = await sb
+      .from('gallery_items')
+      .select('id, title, caption, category, storage_path')
+      .eq('is_published', true)
+      .eq('has_photo_consent', true)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    items = (data || []).map(g => ({
+      category: g.category,
+      title: g.title,
+      caption: g.caption || '',
+      url: storagePublicUrl(g.storage_path, 'public-assets'),
+      badge: ''
+    }));
+    if (!items.length) {
+      // Show only the existing verified/illustrative campus poster clearly labeled
+      noticeEl.innerHTML = `<div class="callout callout-preview"><span class="callout-icon" aria-hidden="true">i</span><div><strong>Illustrative Campus Visual:</strong> Only the existing illustrative campus visual is currently shown until school-approved photographs are uploaded via the Admin Panel.</div></div>`;
+      items = [{ category: 'Campus', title: 'Campus Exterior Preview', caption: 'Illustrative campus visual · awaiting school verification', url: '/assets/campus-poster.webp', badge: 'Illustrative' }];
+    }
+    renderGrid();
+  } catch {
+    grid.innerHTML = `<div class="callout callout-danger">Unable to load gallery right now. Please try again later.</div>`;
+  }
 </script>
 </body>
 </html>

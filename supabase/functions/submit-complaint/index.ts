@@ -1,66 +1,93 @@
-// CBS Inter College — Grievance Submission Edge Function
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
-import { corsHeaders, jsonResponse, generateRef, clientKey } from '../_shared/cors.ts';
+import {
+  jsonResponse,
+  optionsResponse,
+  generateSecureRef,
+  normalizeIndianPhone,
+  isValidIndianMobile,
+  checkRateLimit
+} from '../_shared/utils.ts';
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
-  if (req.method !== 'POST') return jsonResponse(req, { error: 'Method not allowed' }, 405);
+  if (req.method === 'OPTIONS') return optionsResponse(req);
+  if (req.method !== 'POST') return jsonResponse(req, { error: 'Method not allowed.' }, 405);
 
   try {
     const body = await req.json();
     const name = String(body?.name ?? '').trim();
-    const phone = String(body?.phone ?? '').replace(/[^0-9]/g, '');
-    const email = String(body?.email ?? '').trim() || null;
-    const category = String(body?.category ?? '').trim();
+    const phone = normalizeIndianPhone(body?.phone);
+    const emailRaw = String(body?.email ?? '').trim();
+    const email = emailRaw && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw) ? emailRaw : null;
+    const category = String(body?.category ?? '').trim().slice(0, 80);
     const description = String(body?.description ?? '').trim();
 
-    if (name.length < 2 || name.length > 120) return jsonResponse(req, { error: 'Valid name is required.' }, 400);
-    if (phone.length < 10 || phone.length > 13) return jsonResponse(req, { error: 'Valid phone number is required.' }, 400);
-    if (!category) return jsonResponse(req, { error: 'Category is required.' }, 400);
-    if (description.length < 15 || description.length > 2000) return jsonResponse(req, { error: 'Description must be 15–2000 characters.' }, 400);
+    if (name.length < 2 || name.length > 120) return jsonResponse(req, { error: 'Please enter a valid name.' }, 400);
+    if (!isValidIndianMobile(phone)) return jsonResponse(req, { error: 'Please enter a valid 10-digit mobile number.' }, 400);
+    if (!category) return jsonResponse(req, { error: 'Please select a grievance category.' }, 400);
+    if (description.length < 15 || description.length > 2000) {
+      return jsonResponse(req, { error: 'Description must be between 15 and 2000 characters.' }, 400);
+    }
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     );
 
-    // Rate-limit: 5 submissions per 15-minute window per IP
-    const windowStart = new Date(Math.floor(Date.now() / 900000) * 900000).toISOString();
-    const rKey = clientKey(req, 'grv');
-    const { data: rl } = await supabase.schema('cbs_internal').from('rate_limits')
-      .select('hit_count').eq('key', rKey).eq('window_start', windowStart).maybeSingle();
-    if ((rl?.hit_count ?? 0) >= 5) {
+    const allowed = await checkRateLimit(supabase, req, 'grv', 900, 5);
+    if (!allowed) {
       return jsonResponse(req, { error: 'Too many submissions. Please try again later.' }, 429);
     }
-    await supabase.schema('cbs_internal').from('rate_limits').upsert(
-      { key: rKey, window_start: windowStart, hit_count: (rl?.hit_count ?? 0) + 1 },
-      { onConflict: 'key,window_start' }
-    );
 
-    const ref = generateRef('CBS-GRV');
-    const { data: inserted, error } = await supabase
+    // Duplicate prevention within 2 minutes
+    const twoMinAgo = new Date(Date.now() - 120000).toISOString();
+    const { data: recent } = await supabase
       .from('complaints')
-      .insert({
-        reference_no: ref,
-        complainant_name: name,
-        contact_phone: phone,
-        contact_email: email,
-        category,
-        description,
-        status: 'received'
-      })
-      .select('id, reference_no, status, created_at')
-      .single();
+      .select('reference_no, status, created_at')
+      .eq('contact_phone', phone)
+      .eq('category', category)
+      .gte('created_at', twoMinAgo)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
-    if (error) return jsonResponse(req, { error: 'Could not record grievance.' }, 500);
+    if (recent) {
+      return jsonResponse(req, {
+        ref: recent.reference_no,
+        status: recent.status,
+        submittedAt: recent.created_at,
+        duplicatePrevented: true
+      }, 200);
+    }
 
-    await supabase.from('complaint_status_history').insert({
-      complaint_id: inserted.id,
-      status: 'received',
-      note: 'Grievance received by CBS Inter College office queue.'
-    });
+    let inserted = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const ref = generateSecureRef('CBS-GRV', 8);
+      const { data, error } = await supabase.rpc('submit_complaint_atomic', {
+        p_reference_no: ref,
+        p_name: name,
+        p_phone: phone,
+        p_email: email,
+        p_category: category,
+        p_description: description
+      });
+      if (!error && Array.isArray(data) && data.length > 0) {
+        inserted = data[0];
+        break;
+      }
+      if (error && !String(error.message).toLowerCase().includes('duplicate')) {
+        return jsonResponse(req, { error: 'Could not record grievance right now. Please try again.' }, 500);
+      }
+    }
 
-    return jsonResponse(req, { simulated: false, ref: inserted.reference_no, status: inserted.status }, 201);
+    if (!inserted) {
+      return jsonResponse(req, { error: 'Could not generate a grievance reference. Please retry.' }, 500);
+    }
+
+    return jsonResponse(req, {
+      ref: inserted.reference_no,
+      status: inserted.status,
+      submittedAt: inserted.created_at
+    }, 201);
   } catch {
     return jsonResponse(req, { error: 'Invalid request payload.' }, 400);
   }

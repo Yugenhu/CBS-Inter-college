@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Academic Calendar | CBS Inter College</title>
-<meta name="description" content="Monthly and yearly academic calendar preview with examination dates, holidays and school events for CBS Inter College.">
+<meta name="description" content="Monthly and yearly academic calendar with examination dates, holidays and school events for Chandra Bhan Singh Inter College.">
 <meta name="theme-color" content="#123D35">
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/calendar">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css">
@@ -23,24 +23,19 @@
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/academics">Academics</a><span aria-hidden="true">/</span><span aria-current="page">Academic Calendar</span></nav>
       <div class="page-intro-grid">
         <h1>Academic <em>calendar.</em></h1>
-        <p>Monthly and yearly schedules highlighting holidays, examination windows and school observances.</p>
+        <p>Monthly calendar and agenda list highlighting holidays, examination windows and school observances.</p>
       </div>
     </div>
   </section>
 
-  <!-- Academic Calendar -->
   <section class="section">
     <div class="wrap stack-lg">
-      <div class="callout callout-preview">
-        <span class="callout-icon" aria-hidden="true">i</span>
-        <div><strong>Sample Calendar Preview:</strong> Dates shown below are illustrative frontend preview items. Official session calendar PDF will replace them once supplied by CBS Inter College.</div>
-      </div>
-
+      <div id="calNotice"></div>
       <div class="row-between">
         <div class="row-wrap">
           <div class="tab-group" role="tablist" aria-label="Calendar view">
             <button type="button" class="tab-btn active" id="viewMonthBtn" role="tab" aria-selected="true">Monthly View</button>
-            <button type="button" class="tab-btn" id="viewYearBtn" role="tab" aria-selected="false">Yearly List</button>
+            <button type="button" class="tab-btn" id="viewYearBtn" role="tab" aria-selected="false">Agenda List</button>
           </div>
           <select id="calCatFilter" aria-label="Filter calendar category" style="min-height:44px;padding:8px 14px;border:1px solid var(--cbs-line-strong);border-radius:var(--radius-sm);background:#fff">
             <option value="all">All categories</option>
@@ -50,7 +45,7 @@
             <option value="meeting">Meetings</option>
           </select>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" id="calPdfBtn">Calendar PDF (Pending upload)</button>
+        <a href="/documents" class="btn btn-outline btn-sm">Calendar PDFs →</a>
       </div>
 
       <div class="row-wrap" style="font-size:13px">
@@ -62,56 +57,72 @@
 
       <div id="monthControls" class="row-between">
         <button type="button" class="btn btn-outline btn-sm" id="prevMonthBtn">← Previous</button>
-        <h2 id="monthHeading" style="margin:0;font-size:22px">December 2026</h2>
+        <h2 id="monthHeading" style="margin:0;font-size:22px">Calendar</h2>
         <button type="button" class="btn btn-outline btn-sm" id="nextMonthBtn">Next →</button>
       </div>
 
-      <div id="calendarContainer"></div>
+      <div id="calendarContainer" aria-live="polite"></div>
     </div>
   </section>
 </main>
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
-  import { SAMPLE_CALENDAR_EVENTS } from '/assets/js/data/mock-data.js';
-  import { openModal, showToast } from '/assets/js/components/ui.js';
+  import { getSupabase } from '/assets/js/services/supabase-client.js';
+  import { openModal, renderEmptyState, renderSkeletonCards } from '/assets/js/components/ui.js';
   import { escapeHtml, formatDate } from '/assets/js/utils/validate.js';
   initPublicShell('calendar');
 
-  let view = 'month';
-  let year = 2026, month = 11; // Dec 2026
+  const now = new Date();
+  let view = window.innerWidth < 680 ? 'year' : 'month';
+  let year = now.getFullYear(), month = now.getMonth();
+  let eventsAll = [];
   const container = document.getElementById('calendarContainer');
   const heading = document.getElementById('monthHeading');
   const catFilter = document.getElementById('calCatFilter');
   const monthControls = document.getElementById('monthControls');
+  const calNotice = document.getElementById('calNotice');
 
-  const filtered = () => SAMPLE_CALENDAR_EVENTS.filter(ev => catFilter.value === 'all' || ev.category === catFilter.value);
+  function setTabUI() {
+    const m = view === 'month';
+    document.getElementById('viewMonthBtn').classList.toggle('active', m);
+    document.getElementById('viewMonthBtn').setAttribute('aria-selected', String(m));
+    document.getElementById('viewYearBtn').classList.toggle('active', !m);
+    document.getElementById('viewYearBtn').setAttribute('aria-selected', String(!m));
+  }
 
   function openEvent(ev) {
     openModal({
       title: ev.title,
-      bodyHtml: `
-        <div class="stack-sm">
-          <span class="badge badge-gold badge-plain" style="justify-self:start;text-transform:capitalize">${escapeHtml(ev.category)}</span>
-          <p style="margin:0"><strong>Date:</strong> ${escapeHtml(formatDate(ev.date))}</p>
-          <p class="muted" style="margin:0">${escapeHtml(ev.desc)}</p>
-        </div>
-      `,
+      bodyHtml: `<div class="stack-sm">
+        <span class="badge badge-gold badge-plain" style="justify-self:start;text-transform:capitalize">${escapeHtml(ev.category)}</span>
+        <p style="margin:0"><strong>Date:</strong> ${escapeHtml(formatDate(ev.event_date))}</p>
+        ${ev.description ? `<p class="muted" style="margin:0">${escapeHtml(ev.description)}</p>` : ''}
+      </div>`,
       footerHtml: `<button type="button" class="btn btn-primary" data-modal-close>Close</button>`
     });
   }
 
   function render() {
-    const events = filtered();
+    setTabUI();
+    const events = eventsAll.filter(ev => catFilter.value === 'all' || ev.category === catFilter.value);
+    if (!eventsAll.length) {
+      monthControls.hidden = true;
+      container.innerHTML = renderEmptyState({
+        icon: '📅',
+        title: 'Academic calendar awaiting publication',
+        message: 'Holidays, examination dates and school events published through the Admin Panel will appear here.'
+      });
+      return;
+    }
+
     if (view === 'year') {
       monthControls.hidden = true;
-      const sorted = [...events].sort((a, b) => a.date.localeCompare(b.date));
+      const sorted = [...events].sort((a, b) => a.event_date.localeCompare(b.event_date));
       container.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Event Title</th><th>Category</th><th>Action</th></tr></thead><tbody>
-        ${sorted.map(ev => `<tr><td>${escapeHtml(formatDate(ev.date))}</td><td><strong>${escapeHtml(ev.title)}</strong></td><td style="text-transform:capitalize">${escapeHtml(ev.category)}</td><td><button type="button" class="btn btn-outline btn-compact" data-ev-id="${ev.id}">Details</button></td></tr>`).join('') || `<tr><td colspan="4">No events match this filter.</td></tr>`}
+        ${sorted.map(ev => `<tr><td>${escapeHtml(formatDate(ev.event_date))}</td><td><strong>${escapeHtml(ev.title)}</strong></td><td style="text-transform:capitalize">${escapeHtml(ev.category)}</td><td><button type="button" class="btn btn-outline btn-compact" data-ev-id="${ev.id}">Details</button></td></tr>`).join('') || `<tr><td colspan="4">No events match this filter.</td></tr>`}
       </tbody></table></div>`;
-      container.querySelectorAll('[data-ev-id]').forEach(btn => {
-        btn.addEventListener('click', () => openEvent(events.find(x => x.id === btn.dataset.evId)));
-      });
+      container.querySelectorAll('[data-ev-id]').forEach(btn => btn.addEventListener('click', () => openEvent(events.find(x => x.id === btn.dataset.evId))));
       return;
     }
 
@@ -121,38 +132,44 @@
     const startDow = first.getDay();
     heading.textContent = first.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
     const dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const todayIso = new Date().toISOString().slice(0, 10);
     const cells = dows.map(d => `<div class="cal-dow">${d}</div>`);
     for (let i = 0; i < startDow; i++) cells.push(`<div class="cal-cell empty" aria-hidden="true"></div>`);
     for (let d = 1; d <= daysInMonth; d++) {
       const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const dayEvs = events.filter(ev => ev.date === iso);
-      const isToday = iso === '2026-12-28';
-      cells.push(`<div class="cal-cell ${isToday ? 'today' : ''}">
+      const dayEvs = events.filter(ev => ev.event_date === iso);
+      cells.push(`<div class="cal-cell ${iso === todayIso ? 'today' : ''}">
         <span class="cal-day-num">${d}</span>
-        ${dayEvs.map(ev => `<button type="button" class="cal-ev cal-ev-${ev.category}" data-ev-id="${ev.id}" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</button>`).join('')}
+        ${dayEvs.map(ev => `<button type="button" class="cal-ev cal-ev-${escapeHtml(ev.category)}" data-ev-id="${ev.id}" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</button>`).join('')}
       </div>`);
     }
     container.innerHTML = `<div class="cal-grid" role="grid" aria-label="${escapeHtml(heading.textContent)} calendar">${cells.join('')}</div>`;
-    container.querySelectorAll('[data-ev-id]').forEach(btn => {
-      btn.addEventListener('click', () => openEvent(events.find(x => x.id === btn.dataset.evId)));
-    });
+    container.querySelectorAll('[data-ev-id]').forEach(btn => btn.addEventListener('click', () => openEvent(events.find(x => x.id === btn.dataset.evId))));
   }
 
   document.getElementById('prevMonthBtn').addEventListener('click', () => { month--; if (month < 0) { month = 11; year--; } render(); });
   document.getElementById('nextMonthBtn').addEventListener('click', () => { month++; if (month > 11) { month = 0; year++; } render(); });
   catFilter.addEventListener('change', render);
-  document.getElementById('viewMonthBtn').addEventListener('click', (e) => {
-    view = 'month'; e.target.classList.add('active'); e.target.setAttribute('aria-selected','true');
-    document.getElementById('viewYearBtn').classList.remove('active'); document.getElementById('viewYearBtn').setAttribute('aria-selected','false');
+  document.getElementById('viewMonthBtn').addEventListener('click', () => { view = 'month'; render(); });
+  document.getElementById('viewYearBtn').addEventListener('click', () => { view = 'year'; render(); });
+
+  container.innerHTML = renderSkeletonCards(2);
+  try {
+    const sb = await getSupabase();
+    const { data, error } = await sb
+      .from('calendar_events')
+      .select('id, event_date, title, category, description')
+      .eq('is_published', true)
+      .order('event_date', { ascending: true });
+    if (error) throw error;
+    eventsAll = data || [];
+    if (eventsAll.some(ev => /\[demo\]|sample/i.test(ev.title))) {
+      calNotice.innerHTML = `<div class="callout callout-preview"><span class="callout-icon" aria-hidden="true">i</span><div><strong>Illustrative Calendar Entries Present:</strong> Items labeled Demo/Sample should be replaced with the official school session calendar via the Admin Panel.</div></div>`;
+    }
     render();
-  });
-  document.getElementById('viewYearBtn').addEventListener('click', (e) => {
-    view = 'year'; e.target.classList.add('active'); e.target.setAttribute('aria-selected','true');
-    document.getElementById('viewMonthBtn').classList.remove('active'); document.getElementById('viewMonthBtn').setAttribute('aria-selected','false');
-    render();
-  });
-  document.getElementById('calPdfBtn').addEventListener('click', () => showToast('Official Academic Calendar PDF has not been uploaded yet.', 'warning'));
-  render();
+  } catch {
+    container.innerHTML = `<div class="callout callout-danger">Unable to load academic calendar right now. Please try again later.</div>`;
+  }
 </script>
 </body>
 </html>

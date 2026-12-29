@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#123D35">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css">
@@ -93,8 +93,17 @@
             ${(en.timeline || []).map((t, i, arr) => `<div class="timeline-item ${i === arr.length - 1 ? 'active' : ''}"><strong style="text-transform:capitalize">${escapeHtml(t.status.replace(/_/g,' '))}</strong><time>${escapeHtml(formatDate(t.date))}</time><p>${escapeHtml(t.note)}</p></div>`).join('')}
           </div>
         </div>
+        <div class="row-wrap no-print">
+          <button type="button" class="btn btn-outline btn-sm" id="copyTrkRef">Copy reference</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print status</button>
+        </div>
+        <p class="hindi-copy muted" lang="hi" style="margin:0;font-size:13px">प्रवेश स्थिति देखने के लिए अपना संदर्भ नंबर और पंजीकृत मोबाइल नंबर दोनों दर्ज करें।</p>
       </div>
     `;
+    out.querySelector('#copyTrkRef')?.addEventListener('click', (ev) => {
+      navigator.clipboard?.writeText(en.ref);
+      ev.target.textContent = 'Copied!';
+    });
   });
 </script>
 </body>

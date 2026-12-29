@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fee Structure | CBS Inter College</title>
-<meta name="description" content="Class-wise demo fee structure for Chandra Bhan Singh Inter College. Official fees must be confirmed with the school office.">
+<meta name="description" content="Approved class-wise fee schedule for Chandra Bhan Singh Inter College. Official fees are confirmed directly by the school office.">
 <meta name="theme-color" content="#123D35">
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/fees">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css">
@@ -23,50 +23,31 @@
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/academics">Academics</a><span aria-hidden="true">/</span><span aria-current="page">Fee Structure</span></nav>
       <div class="page-intro-grid">
         <h1>Fee <em>structure.</em></h1>
-        <p>Session-wise class fee table showing illustrative demo figures pending official confirmation.</p>
+        <p>Session-wise class fee schedule published by Chandra Bhan Singh Inter College. Official receipts are issued strictly at the school office.</p>
       </div>
     </div>
   </section>
 
-  <!-- Module 08: Fee Structure (Demo Figures — Clearly Marked) -->
   <section class="section">
     <div class="wrap stack-lg">
-      <div class="callout callout-preview">
-        <span class="callout-icon" aria-hidden="true">i</span>
-        <div><strong>Demo Sample Figures Only:</strong> Amounts below are illustrative placeholders for preview. Always confirm official fee details directly with the school office at <a href="tel:+919838280008" style="text-decoration:underline;font-weight:700">+91 98382 80008</a>.</div>
-      </div>
+      <div id="feeBanner"></div>
 
       <div class="row-between">
         <div class="row-wrap">
           <label for="sessionSelect" style="font-weight:700;font-size:14px">Academic Session:</label>
           <select id="sessionSelect" style="min-height:44px;padding:8px 14px;border:1px solid var(--cbs-line-strong);border-radius:var(--radius-sm);background:#fff">
-            <option value="2026–27">2026–27</option>
-            <option value="2027–28">2027–28 (Demo Projection)</option>
+            <option value="all">All sessions</option>
           </select>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" id="feePrintBtn">Print fee schedule preview</button>
+        <button type="button" class="btn btn-outline btn-sm" id="feePrintBtn">Print fee schedule</button>
       </div>
 
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Class Group</th>
-              <th>Session</th>
-              <th class="num">Admission Fee</th>
-              <th class="num">Monthly Tuition</th>
-              <th class="num">Annual / Exam Fee</th>
-              <th>Label</th>
-            </tr>
-          </thead>
-          <tbody id="feeTableBody"></tbody>
-        </table>
-      </div>
+      <div id="feeRoot" aria-live="polite"></div>
 
       <div class="grid-3">
-        <div class="card stack-sm"><h3 style="margin:0;font-size:17px">Payment Schedule</h3><p class="muted" style="margin:0;font-size:14px">Demo note: Tuition is illustrative monthly pricing; quarterly &amp; annual options are confirmed by the school office.</p></div>
-        <div class="card stack-sm"><h3 style="margin:0;font-size:17px">Office Verification</h3><p class="muted" style="margin:0;font-size:14px">Official receipts are issued strictly by the CBS Inter College office — no online payments are collected on this website.</p></div>
-        <div class="card stack-sm"><h3 style="margin:0;font-size:17px">Admissions Enquiry</h3><p class="muted" style="margin:0;font-size:14px">Ask about current class availability and exact fee details on WhatsApp.</p><a href="/admissions" class="btn btn-gold btn-sm" style="justify-self:start">Enquire now →</a></div>
+        <div class="card stack-sm"><h3 style="margin:0;font-size:17px">Office Verification</h3><p class="muted" style="margin:0;font-size:14px">No online payments are collected on this website. Always confirm final applicable fees with the school office at <a href="tel:+919838280008" style="font-weight:700;text-decoration:underline">+91 98382 80008</a>.</p></div>
+        <div class="card stack-sm"><h3 style="margin:0;font-size:17px">Official Documents</h3><p class="muted" style="margin:0;font-size:14px">Check the Document Centre for downloadable fee circulars when published.</p><a href="/documents" class="btn btn-outline btn-sm" style="justify-self:start">Document Centre →</a></div>
+        <div class="card stack-sm"><h3 style="margin:0;font-size:17px">Admissions Enquiry</h3><p class="muted" style="margin:0;font-size:14px">Submit an online admission enquiry to ask about seat availability and exact class fees.</p><a href="/admissions" class="btn btn-gold btn-sm" style="justify-self:start">Enquire now →</a></div>
       </div>
     </div>
   </section>
@@ -74,46 +55,67 @@
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
+  import { getSupabase } from '/assets/js/services/supabase-client.js';
+  import { renderEmptyState, renderSkeletonCards } from '/assets/js/components/ui.js';
   import { escapeHtml, formatCurrency } from '/assets/js/utils/validate.js';
   initPublicShell('fees');
 
-  const FEES = {
-    '2026–27': [
-      { group: 'Playway / Nursery', adm: 1200, monthly: 650, annual: 1500 },
-      { group: 'Classes I – V', adm: 1500, monthly: 800, annual: 1800 },
-      { group: 'Classes VI – VIII', adm: 1800, monthly: 950, annual: 2200 },
-      { group: 'Classes IX – X (UP Board)', adm: 2200, monthly: 1200, annual: 2800 },
-      { group: 'Classes XI – XII (Science)', adm: 2800, monthly: 1650, annual: 3600 },
-      { group: 'Classes XI – XII (Arts)', adm: 2500, monthly: 1350, annual: 3000 }
-    ],
-    '2027–28': [
-      { group: 'Playway / Nursery', adm: 1300, monthly: 700, annual: 1600 },
-      { group: 'Classes I – V', adm: 1600, monthly: 850, annual: 1950 },
-      { group: 'Classes VI – VIII', adm: 1950, monthly: 1000, annual: 2400 },
-      { group: 'Classes IX – X (UP Board)', adm: 2400, monthly: 1300, annual: 3000 },
-      { group: 'Classes XI – XII (Science)', adm: 3000, monthly: 1750, annual: 3900 },
-      { group: 'Classes XI – XII (Arts)', adm: 2700, monthly: 1450, annual: 3200 }
-    ]
-  };
-
+  const root = document.getElementById('feeRoot');
   const sel = document.getElementById('sessionSelect');
-  const tbody = document.getElementById('feeTableBody');
+  const banner = document.getElementById('feeBanner');
+  let rows = [];
+
   function render() {
     const sess = sel.value;
-    tbody.innerHTML = FEES[sess].map(r => `
-      <tr>
-        <td><strong>${escapeHtml(r.group)}</strong></td>
-        <td>${escapeHtml(sess)}</td>
-        <td class="num">${formatCurrency(r.adm)}</td>
-        <td class="num">${formatCurrency(r.monthly)}</td>
-        <td class="num">${formatCurrency(r.annual)}</td>
-        <td><span class="badge badge-gold badge-plain">Demo Estimate</span></td>
-      </tr>
-    `).join('');
+    const filtered = rows.filter(r => sess === 'all' || r.academic_sessions?.name === sess);
+    if (!rows.length) {
+      root.innerHTML = renderEmptyState({
+        icon: '₹',
+        title: 'Official fee schedule awaiting publication',
+        message: 'Approved class-wise fee figures will appear here once published by the school office. Please call +91 98382 80008 for confirmed fee details.'
+      });
+      return;
+    }
+    if (!filtered.length) {
+      root.innerHTML = renderEmptyState({ title: 'No fee entries for this session', message: 'Try choosing All sessions.' });
+      return;
+    }
+    root.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr><th>Class</th><th>Session</th><th>Fee Head</th><th class="num">Amount</th><th>Frequency</th></tr></thead><tbody>
+      ${filtered.map(r => `<tr>
+        <td><strong>${escapeHtml(r.classes?.name || '—')}</strong></td>
+        <td>${escapeHtml(r.academic_sessions?.name || '—')}</td>
+        <td>${escapeHtml(r.category)}</td>
+        <td class="num">${formatCurrency(r.amount)}</td>
+        <td style="text-transform:capitalize">${escapeHtml(String(r.frequency || '').replace('_',' '))}</td>
+      </tr>`).join('')}
+    </tbody></table></div>`;
   }
+
+  root.innerHTML = renderSkeletonCards(2);
+  try {
+    const sb = await getSupabase();
+    const { data, error } = await sb
+      .from('fee_structures')
+      .select('id, category, amount, frequency, classes(name, sort_order), academic_sessions(name)')
+      .eq('is_published', true)
+      .order('amount', { ascending: true });
+    if (error) throw error;
+    rows = data || [];
+    const hasDemo = rows.some(r => /demo/i.test(r.category));
+    if (hasDemo) {
+      banner.innerHTML = `<div class="callout callout-preview"><span class="callout-icon" aria-hidden="true">i</span><div><strong>Sample Fee Figures Present:</strong> Entries labeled Demo are illustrative placeholders. Confirm official fees at the school office on +91 98382 80008.</div></div>`;
+    }
+    const sessions = [...new Set(rows.map(r => r.academic_sessions?.name).filter(Boolean))];
+    sessions.forEach(s => {
+      const opt = document.createElement('option'); opt.value = s; opt.textContent = s; sel.appendChild(opt);
+    });
+    render();
+  } catch {
+    root.innerHTML = `<div class="callout callout-danger">Unable to load fee schedule right now. Please try again later.</div>`;
+  }
+
   sel.addEventListener('change', render);
   document.getElementById('feePrintBtn').addEventListener('click', () => window.print());
-  render();
 </script>
 </body>
 </html>
