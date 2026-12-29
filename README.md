@@ -1,59 +1,41 @@
-# Chandra Bhan Singh Inter College — Digital Transformation (Stage A)
+# Chandra Bhan Singh Inter College — Digital School Platform (V4)
 
-Modular, responsive, zero-build frontend platform for **Chandra Bhan Singh Inter College (CBS Inter College)**, Itbahra, Gaur, Basti, Uttar Pradesh, hosted on **Cloudflare Workers Static Assets**.
+Lightweight, secure, mobile-first public website and SaaS-style school administration platform for **Chandra Bhan Singh Inter College**, Itbahra, Gaur, Basti, Uttar Pradesh – 272163.
 
-## Stage A Scope
-- **All 29 requested modules** implemented as responsive frontend pages, interactive workflows, and unified SaaS-style ERP preview portals.
-- **Preserves existing school identity:** Deep Green `#123D35`, Cream `#F5F1EA`, Gold `#E5BD63`, White `#FFFFFF`, `Bricolage Grotesque` + `Instrument Serif` + `Plus Jakarta Sans` + `Noto Sans Devanagari`, official `assets/cbs-crest.png`, static hero campus photo (zero motion/zoom/parallax), session-once opening CBS logo animation, and WhatsApp enquiry contact `+91 98382 80008`.
-- **Zero fabricated real claims:** All ERP tables, notices, calendar entries, marks, fees, and TC verification previews use explicitly labeled fictional sample data. No live database, credentials, or real payment processing are active in Stage A.
+- **Production URL:** `https://cbs-inter-college.eatoniainfotech.workers.dev/`
+- **Hosting:** Cloudflare Workers (Static Assets)
+- **Backend:** Supabase (PostgreSQL + RLS + Auth + Storage + Edge Functions)
+- **Branch (V4 Production Readiness):** `feature/cbs-v4-production-readiness`
 
-## Route Architecture
-### Public Website & Existing URLs (Preserved)
-- `/` (`index.html`) — Homepage with static campus hero & announcement ticker preview
-- `/about` (`about.html`) — School history, stats & values
-- `/academics` (`academics.html`) — Interactive 4-stage journey wheel & 5 programme groups
-- `/campus` (`campus.html`) — Activities, Module 06 Facilities Showcase & campus video preview
-- `/admissions` (`admissions.html`) — Module 11 Extended Online Admission Enquiry + WhatsApp flow
-- `/contact` (`contact.html`) — Address, phone, email, Google Maps & quick links
-- `/disclosure` (`disclosure.html`) — Module 09 Mandatory Public Disclosure (`noindex,follow`, excluded from primary nav)
+## Key Capabilities
 
-### New Public Website Modules
-- `/principal` — Module 01: Principal's Message
-- `/management` — Module 02: Management & Leadership Directory
-- `/teachers` — Module 03: Searchable Teachers Directory
-- `/notices` — Module 04: Notice Board (pinned, important, categories, archive, modal detail)
-- `/gallery` — Module 05: Campus Gallery with keyboard-accessible lightbox
-- `/calendar` — Module 07: Academic Calendar (monthly/yearly views & event modal)
-- `/fees` — Module 08: Fee Structure (session selector, responsive table)
-- `/complaints` — Modules 10 & 29: Grievance Submission & Reference Tracking
+- **Public Website:** Home, Our School, Principal's Message, Management, Teachers Directory, Academics, Campus Life, Gallery, Notices, Academic Calendar, Fee Structure, Document Centre, Privacy Policy, Contact. *(Public Disclosure `/disclosure` stays hidden from main nav until verified docs are uploaded.)*
+- **Direct Digital Services (No Account Required):** Online Admission Enquiry (`/admissions`), Admission Status Tracking (`/admissions/track`), Grievance Portal & Tracking (`/complaints`), Privacy-Safe TC Verification (`/tc-verification`).
+- **Staff Gateway & Auth:** `/staff-access` (3 options only: Admin Login, Teacher Login, New Teacher Registration), real Supabase Auth password recovery (`/forgot-password`), Admin approval workflow.
+- **Admin Panel (`/admin/dashboard`):** Live database metrics, Admissions & Grievances management (assign, respond, history, private notes, archive, CSV export), TC records, full Website CMS (Principal, Management, Teachers Directory, Notices + PDFs, Gallery, Documents, Calendar, Fee Structure, Settings), Teacher Approvals, Staff Accounts, Activity Log, Account Settings.
+- **Language Switcher:** Working English / हिन्दी (`Noto Sans Devanagari`) toggle persisted in browser.
 
-### Digital School Services & Branded Auth
-- `/tc-verification` — Module 12: Transfer Certificate Verification (watermarked sample preview)
-- `/documents` — Module 13: Digital Document Centre
-- `/staff-login` — Module 14: Staff & Portal Login (with Stage A Role Preview links)
-- `/teacher-registration` — Module 15: Multi-step Teacher Onboarding Request
-- `/forgot-password` — Module 16: Simulated Password Recovery (OTP + countdown + strength meter)
-- `/offline` — Module 18: PWA Offline Fallback Page (`manifest.webmanifest` + `sw.js`)
-- `/404.html` — Custom branded 404 page
+## Project Structure
 
-### Role-Based ERP Dashboard Previews (`noindex, nofollow`)
-- `/principal/dashboard` — Module 19 (+ attendance, exams, complaints, approvals, reports)
-- `/admin/dashboard` — Module 20 (+ students, teachers, parents, classes, subjects, sessions, admissions, fees [28], documents, gallery, notices, complaints [29], approvals, roles, CMS, settings)
-- `/teacher/dashboard` — Module 21 (+ attendance [24], homework [25], timetable [26], marks [27], announcements, profile)
-- `/student/dashboard` — Module 22 (+ attendance, timetable, homework, results, fee overview, notices, downloads)
-- `/parent/dashboard` — Module 23 (+ linked child switcher, attendance, homework, results, fees, notices, grievance tracking)
+- `/*.html`, `admin/`, `teacher/`, `admissions/` — Zero-build multi-page frontend
+- `assets/css/` — Brand tokens (`#123D35`, `#F5F1EA`, `#E5BD63`), layout, public & admin styles
+- `assets/js/components/` — `shell.js` (public header/footer/i18n/SW), `admin-shell.js`, `icons.js`, `ui.js`
+- `assets/js/modules/admin-panel.js` — All 17 Supabase-backed Admin Panel modules
+- `assets/js/services/supabase-client.js` — Public URL + publishable key only (zero secrets)
+- `supabase/migrations/` — Versioned PostgreSQL migrations & RLS policies
+- `supabase/functions/` — All 7 deployed Edge Functions + shared `_shared/utils.ts`
+- `docs/` — V4 Audit Report, Admin Manual (EN/HI), Backup & Recovery, School Assets Checklist
 
-## Architecture
-- `assets/css/` — Modular design system (`tokens.css`, `base.css`, `layout.css`, `public.css`, `erp.css`)
-- `assets/js/config/` — Verified school facts (`school.js`) & route registry (`routes.js`)
-- `assets/js/utils/` — Centralized validation, escaping, formatting (`validate.js`)
-- `assets/js/components/` — Reusable UI primitives (`ui.js`), public shell (`shell.js`), ERP shell (`erp-shell.js`)
-- `assets/js/data/` — Explicitly labeled Stage A fictional sample data (`mock-data.js`)
-- `assets/js/services/` — Service contracts (`contracts.js`) & in-memory mock adapter (`mock-adapter.js`)
-- `assets/js/modules/` — Shared ERP views (`erp-views.js`)
-- `docs/` — Supabase SQL schema, Stage B integration plan, and missing assets checklist
+## Environment & Security
 
-## Deployment & Security Notes
-- Deployed via Cloudflare Workers Static Assets (`wrangler.jsonc`).
-- `.assetsignore` excludes internal docs/README while serving all pages, PWA manifest/SW, SEO files, and portal routes.
-- Service worker (`sw.js`) strictly **never caches** ERP dashboard routes, auth flows, TC verification, complaints, or disclosure routes.
+- Frontend uses **only** the public Supabase Project URL and Publishable Key (`assets/js/config/supabase-config.js`).
+- `SUPABASE_SERVICE_ROLE_KEY` exists **only** inside Supabase Edge Functions runtime — never in frontend code or GitHub.
+- All 7 Edge Functions (`submit-admission`, `track-admission`, `submit-complaint`, `track-complaint`, `tc-verify`, `register-teacher`, `check-teacher-status`) use shared CORS, rate limiting, and anti-enumeration checks.
+- Service Worker (`sw.js`, `cbs-public-shell-v4`) uses network-first for HTML & JS and strictly excludes admin/teacher/auth/tracking/API routes.
+
+## Deployment & Rollback
+
+1. Review & test changes on the feature branch (`feature/cbs-v4-production-readiness`).
+2. Merge PR into `main` to trigger Cloudflare Workers automatic deployment.
+3. Roll back instantly via Cloudflare Workers *Deployments* or `git revert` on `main`.
+4. See [docs/V4_ADMIN_MANUAL_HI_EN.md](docs/V4_ADMIN_MANUAL_HI_EN.md) and [docs/BACKUP_AND_RECOVERY.md](docs/BACKUP_AND_RECOVERY.md).

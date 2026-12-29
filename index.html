@@ -14,7 +14,7 @@
 <meta property="og:description" content="Explore Chandra Bhan Singh Inter College in Itbahra, Gaur, Basti: school information, academics, campus life and online admission enquiries.">
 <meta property="og:image" content="https://cbs-inter-college.eatoniainfotech.workers.dev/assets/campus-poster.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css">
@@ -121,6 +121,7 @@
   initPublicShell('home');
   getPublicSchoolSettings().then(s => {
     if (s?.ticker_text) document.getElementById('liveTicker').textContent = s.ticker_text;
+    else if (s?.admission_banner) document.getElementById('liveTicker').textContent = s.admission_banner;
   }).catch(() => {});
 </script>
 </body>

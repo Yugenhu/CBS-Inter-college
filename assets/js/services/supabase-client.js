@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CBS Inter College V3 — Unified Supabase Client & Edge Function Helpers
+   CBS Inter College V4 — Unified Supabase Client & Edge Function Helpers
    Uses ONLY the public Project URL and Publishable Key.
    Authorization & RBAC are ALWAYS verified server-side via PostgreSQL RLS.
    ========================================================================== */
@@ -23,27 +23,42 @@ export async function getSupabase() {
   return clientPromise;
 }
 
+export function storagePublicUrl(path, bucket = 'public-assets') {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path) || path.startsWith('/')) return path;
+  const clean = String(path).replace(/^\/+/, '');
+  return `${SUPABASE_CONFIG.url}/storage/v1/object/public/${bucket}/${clean}`;
+}
+
 export async function invokeEdge(name, payload = {}) {
-  const res = await fetch(`${SUPABASE_CONFIG.url}/functions/v1/${name}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: SUPABASE_CONFIG.publishableKey
-    },
-    body: JSON.stringify(payload)
-  });
-  const data = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, data };
+  try {
+    const res = await fetch(`${SUPABASE_CONFIG.url}/functions/v1/${name}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: SUPABASE_CONFIG.publishableKey
+      },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      data: { error: 'Network error. Please check your internet connection and try again.' }
+    };
+  }
 }
 
 /* Server-verified current user profile & role check */
 export async function getVerifiedAuthState() {
   const sb = await getSupabase();
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session?.user) return { authenticated: false };
+  const { data: { session }, error: sessErr } = await sb.auth.getSession();
+  if (sessErr || !session?.user) return { authenticated: false };
 
   const uid = session.user.id;
-  const { data: profile } = await sb
+  const { data: profile, error: profErr } = await sb
     .from('profiles')
     .select('id, full_name, phone, is_active, role_id, roles(code, label)')
     .eq('id', uid)
@@ -60,6 +75,7 @@ export async function getVerifiedAuthState() {
     user: session.user,
     emailVerified: Boolean(session.user.email_confirmed_at),
     profile,
+    profileError: profErr ? profErr.message : null,
     role: profile?.roles?.code || null,
     isActive: Boolean(profile?.is_active),
     application: app || null
@@ -82,7 +98,7 @@ export async function requireApprovedTeacherOrRedirect() {
     return null;
   }
   if (state.role === 'admin' && state.isActive) {
-    return state;
+    return { ...state, blocked: false };
   }
   if (state.application && state.application.approval_status !== 'approved') {
     return { ...state, blocked: true };
@@ -94,9 +110,23 @@ export async function requireApprovedTeacherOrRedirect() {
 }
 
 export async function signOutAndRedirect(to = '/staff-access') {
-  const sb = await getSupabase();
-  await sb.auth.signOut();
+  try {
+    const sb = await getSupabase();
+    await sb.auth.signOut();
+  } catch { /* proceed to redirect */ }
   location.replace(to);
+}
+
+export async function requestPasswordReset(email) {
+  const sb = await getSupabase();
+  return sb.auth.resetPasswordForEmail(email, {
+    redirectTo: `${location.origin}/forgot-password`
+  });
+}
+
+export async function updatePassword(newPassword) {
+  const sb = await getSupabase();
+  return sb.auth.updateUser({ password: newPassword });
 }
 
 export async function writeAuditLog(action, entityType, entityId = null, metadata = {}) {
@@ -116,6 +146,7 @@ export async function writeAuditLog(action, entityType, entityId = null, metadat
 
 export async function getPublicSchoolSettings() {
   const sb = await getSupabase();
-  const { data } = await sb.from('school_settings').select('*').eq('id', 1).maybeSingle();
+  const { data, error } = await sb.from('school_settings').select('*').eq('id', 1).maybeSingle();
+  if (error) return null;
   return data;
 }

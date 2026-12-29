@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#123D35">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/erp.css">
@@ -15,93 +15,138 @@
 <body>
 <div id="erpRoot"><div style="min-height:100svh;display:grid;place-items:center;padding:24px"><p class="muted">Verifying staff session...</p></div></div>
 <script type="module">
-  import { requireApprovedTeacherOrRedirect, getSupabase, signOutAndRedirect } from '/assets/js/services/supabase-client.js';
+  import { requireApprovedTeacherOrRedirect, getSupabase, storagePublicUrl, signOutAndRedirect } from '/assets/js/services/supabase-client.js';
   import { mountAdminShell } from '/assets/js/components/admin-shell.js';
-  import { renderEmptyState, statusBadgeClass, showToast } from '/assets/js/components/ui.js';
-  import { escapeHtml, formatDate } from '/assets/js/utils/validate.js';
+  import { renderEmptyState, statusBadgeClass, showToast, renderSkeletonCards } from '/assets/js/components/ui.js';
+  import { escapeHtml, formatDate, checkPasswordStrength } from '/assets/js/utils/validate.js';
 
-  const auth = await requireApprovedTeacherOrRedirect();
-  if (auth && auth.blocked) {
+  function showFatalError(err) {
     document.getElementById('erpRoot').innerHTML = `
       <div style="min-height:100svh;display:grid;place-items:center;padding:24px">
-        <div class="card stack" style="max-width:460px;text-align:center">
-          <img src="/assets/cbs-crest.png" alt="CBS crest" width="52" height="52" style="margin:auto">
-          <h1 style="margin:0;font-size:22px">Awaiting Administrator Approval</h1>
-          <p class="muted" style="margin:0;font-size:14px">Your account does not currently have active staff access. Status: <strong>${escapeHtml(auth.application?.approval_status || 'pending')}</strong>.</p>
-          <button type="button" class="btn btn-primary" id="blkOutBtn">Sign Out</button>
+        <div class="card stack" style="max-width:480px">
+          <h1 style="margin:0;font-size:20px;color:var(--cbs-danger)">Could not load Teacher Dashboard</h1>
+          <p class="muted" style="margin:0;font-size:14px" id="tchErrMsg"></p>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-primary btn-sm" id="tchRetryBtn">Retry</button>
+            <button type="button" class="btn btn-outline btn-sm" id="tchOutBtn">Sign Out</button>
+          </div>
         </div>
       </div>`;
-    document.getElementById('blkOutBtn').addEventListener('click', () => signOutAndRedirect('/teacher/login'));
-  } else if (auth) {
-    const sb = await getSupabase();
-    const { data: notifs } = await sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(8);
-    const name = auth.profile?.full_name || auth.user.email || 'Teacher';
-    const initials = name.split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase() || 'ST';
+    document.getElementById('tchErrMsg').textContent = String(err?.message || err || 'Unexpected error.');
+    document.getElementById('tchRetryBtn').addEventListener('click', () => location.reload());
+    document.getElementById('tchOutBtn').addEventListener('click', () => signOutAndRedirect('/teacher/login'));
+  }
 
-    const navItems = [
-      { group: 'Staff Workspace' },
-      { id: 'profile', ico: 'user', label: 'My Profile' },
-      { id: 'notices', ico: 'megaphone', label: 'School Announcements' },
-      { id: 'documents', ico: 'fileText', label: 'Authorized Documents' },
-      { id: 'enquiries', ico: 'inbox', label: 'Assigned Enquiries' },
-      { id: 'complaints', ico: 'flag', label: 'Assigned Grievances' },
-      { id: 'security', ico: 'key', label: 'Password Settings' }
-    ];
+  try {
+    const auth = await requireApprovedTeacherOrRedirect();
+    if (auth && auth.blocked) {
+      const st = auth.application?.approval_status || 'pending';
+      document.getElementById('erpRoot').innerHTML = `
+        <div style="min-height:100svh;display:grid;place-items:center;padding:24px">
+          <div class="card stack" style="max-width:460px;text-align:center">
+            <img src="/assets/cbs-crest.png" alt="CBS crest" width="52" height="52" style="margin:auto">
+            <h1 style="margin:0;font-size:22px">Staff Access Unavailable</h1>
+            <p class="muted" style="margin:0;font-size:14px">Your account is not currently approved for active staff access. Status: <strong>${escapeHtml(st.replace(/_/g, ' '))}</strong>.</p>
+            ${auth.application?.reference_no ? `<p style="margin:0;font-size:13px">Reference: <code>${escapeHtml(auth.application.reference_no)}</code></p>` : ''}
+            <button type="button" class="btn btn-primary" id="blkOutBtn">Sign Out</button>
+          </div>
+        </div>`;
+      document.getElementById('blkOutBtn').addEventListener('click', () => signOutAndRedirect('/teacher/login'));
+    } else if (auth) {
+      const sb = await getSupabase();
+      const { data: notifs } = await sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(8);
+      const name = auth.profile?.full_name || auth.user.email || 'Teacher';
+      const initials = name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'ST';
 
-    mountAdminShell({
-      roleTitle: 'Teacher / Staff',
-      userLabel: name,
-      avatarText: initials,
-      navItems,
-      initialSection: 'profile',
-      notifications: notifs || [],
-      onLogout: () => signOutAndRedirect('/teacher/login'),
-      async onSectionChange(id, c) {
-        if (id === 'profile') {
-          c.innerHTML = `<div class="erp-page-head"><div><h1>Welcome, ${escapeHtml(name)}</h1><p>Your staff profile and approved account status.</p></div></div>
-            <div class="panel" style="max-width:640px"><dl class="cert-meta-grid">
-              <div><dt>Full Name</dt><dd>${escapeHtml(name)}</dd></div>
-              <div><dt>Email</dt><dd>${escapeHtml(auth.user.email)}</dd></div>
-              <div><dt>Role</dt><dd>${escapeHtml(auth.profile?.roles?.label || 'Teacher')}</dd></div>
-              <div><dt>Status</dt><dd><span class="badge badge-success">Approved &amp; Active</span></dd></div>
-            </dl></div>`;
-        } else if (id === 'notices') {
-          const { data } = await sb.from('notices').select('*').eq('is_published', true).order('notice_date', { ascending: false });
-          c.innerHTML = `<div class="erp-page-head"><div><h1>School Announcements</h1></div></div>` + ((data||[]).length
-            ? `<div class="stack-sm">${data.map(n => `<div class="panel stack-sm"><div class="row-between"><strong>${escapeHtml(n.title)}</strong><span class="muted" style="font-size:12px">${escapeHtml(formatDate(n.notice_date))}</span></div><p class="muted" style="margin:0;font-size:14px">${escapeHtml(n.body)}</p></div>`).join('')}</div>`
-            : renderEmptyState({ title: 'No announcements', message: 'Published notices will appear here.' }));
-        } else if (id === 'documents') {
-          const { data } = await sb.from('documents').select('*').order('created_at', { ascending: false });
-          c.innerHTML = `<div class="erp-page-head"><div><h1>Authorized Documents</h1></div></div>` + ((data||[]).length
-            ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Title</th><th>Category</th><th>Visibility</th></tr></thead><tbody>${data.map(d => `<tr><td><strong>${escapeHtml(d.title)}</strong></td><td>${escapeHtml(d.category)}</td><td>${d.is_public?'Public':'Staff'}</td></tr>`).join('')}</tbody></table></div>`
-            : renderEmptyState({ title: 'No documents available', message: 'Authorized school PDFs will appear here.' }));
-        } else if (id === 'enquiries') {
-          const { data } = await sb.from('admission_applications').select('*').eq('assigned_to', auth.user.id).order('created_at', { ascending: false });
-          c.innerHTML = `<div class="erp-page-head"><div><h1>Assigned Enquiries</h1><p>Only enquiries explicitly assigned to you by the Administrator appear here.</p></div></div>` + ((data||[]).length
-            ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Ref</th><th>Class</th><th>Status</th></tr></thead><tbody>${data.map(r => `<tr><td><code>${escapeHtml(r.reference_no)}</code></td><td>${escapeHtml(r.applying_class)}</td><td><span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td></tr>`).join('')}</tbody></table></div>`
-            : renderEmptyState({ title: 'No enquiries assigned', message: 'You have no assigned admission enquiries right now.' }));
-        } else if (id === 'complaints') {
-          const { data } = await sb.from('complaints').select('*').eq('assigned_to', auth.user.id).order('created_at', { ascending: false });
-          c.innerHTML = `<div class="erp-page-head"><div><h1>Assigned Grievances</h1><p>Only grievances assigned to you are visible.</p></div></div>` + ((data||[]).length
-            ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Ref</th><th>Category</th><th>Status</th></tr></thead><tbody>${data.map(r => `<tr><td><code>${escapeHtml(r.reference_no)}</code></td><td>${escapeHtml(r.category)}</td><td><span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td></tr>`).join('')}</tbody></table></div>`
-            : renderEmptyState({ title: 'No grievances assigned', message: 'You have no assigned grievances right now.' }));
-        } else if (id === 'security') {
-          c.innerHTML = `<div class="erp-page-head"><div><h1>Password Settings</h1></div></div>
-            <div class="panel stack" style="max-width:480px">
-              <div class="field"><label for="np1">New Password (min 8 chars)</label><input id="np1" type="password" minlength="8"></div>
-              <div class="field"><label for="np2">Confirm Password</label><input id="np2" type="password"></div>
-              <button type="button" class="btn btn-primary" id="updPwdBtn">Update Password</button>
-            </div>`;
-          c.querySelector('#updPwdBtn').addEventListener('click', async () => {
-            const p1 = c.querySelector('#np1').value, p2 = c.querySelector('#np2').value;
-            if (p1.length < 8 || p1 !== p2) { showToast('Use at least 8 characters and match both fields.', 'danger'); return; }
-            const { error } = await sb.auth.updateUser({ password: p1 });
-            if (error) { showToast(error.message, 'danger'); return; }
-            showToast('Password updated successfully.', 'success');
-          });
+      const navItems = [
+        { group: 'Staff Workspace' },
+        { id: 'profile', ico: 'user', label: 'My Profile' },
+        { id: 'notices', ico: 'megaphone', label: 'School Announcements' },
+        { id: 'documents', ico: 'fileText', label: 'Authorized Documents' },
+        { id: 'enquiries', ico: 'inbox', label: 'Assigned Enquiries' },
+        { id: 'complaints', ico: 'flag', label: 'Assigned Grievances' },
+        { id: 'security', ico: 'key', label: 'Password Settings' }
+      ];
+
+      mountAdminShell({
+        roleTitle: 'Teacher / Staff',
+        userLabel: name,
+        avatarText: initials,
+        navItems,
+        initialSection: 'profile',
+        notifications: notifs || [],
+        onLogout: () => signOutAndRedirect('/teacher/login'),
+        async onSectionChange(id, c) {
+          c.innerHTML = renderSkeletonCards(2);
+          try {
+            if (id === 'profile') {
+              c.innerHTML = `<div class="erp-page-head"><div><h1>Welcome, ${escapeHtml(name)}</h1><p>Your staff profile and approved account status.</p></div></div>
+                <div class="panel" style="max-width:640px"><dl class="cert-meta-grid">
+                  <div><dt>Full Name</dt><dd>${escapeHtml(name)}</dd></div>
+                  <div><dt>Email</dt><dd>${escapeHtml(auth.user.email)}</dd></div>
+                  <div><dt>Role</dt><dd>${escapeHtml(auth.profile?.roles?.label || 'Teacher')}</dd></div>
+                  <div><dt>Status</dt><dd><span class="badge badge-success">Approved &amp; Active</span></dd></div>
+                </dl></div>`;
+            } else if (id === 'notices') {
+              const { data, error } = await sb.from('notices').select('*').eq('is_published', true).order('notice_date', { ascending: false });
+              if (error) throw error;
+              c.innerHTML = `<div class="erp-page-head"><div><h1>School Announcements</h1></div></div>` + ((data || []).length
+                ? `<div class="stack-sm">${data.map(n => `<div class="panel stack-sm"><div class="row-between"><strong>${escapeHtml(n.title)}</strong><span class="muted" style="font-size:12px">${escapeHtml(formatDate(n.notice_date))}</span></div><p class="muted" style="margin:0;font-size:14px">${escapeHtml(n.body)}</p></div>`).join('')}</div>`
+                : renderEmptyState({ title: 'No announcements', message: 'Published notices will appear here.' }));
+            } else if (id === 'documents') {
+              const { data, error } = await sb.from('documents').select('*').order('created_at', { ascending: false });
+              if (error) throw error;
+              c.innerHTML = `<div class="erp-page-head"><div><h1>Authorized Documents</h1></div></div>` + ((data || []).length
+                ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Title</th><th>Category</th><th>Visibility</th><th>Action</th></tr></thead><tbody>${data.map(d => {
+                  const link = d.is_public ? `<a class="btn btn-outline btn-compact" href="${escapeHtml(storagePublicUrl(d.storage_path, 'public-assets'))}" target="_blank" rel="noopener">Open</a>` : `<span class="muted" style="font-size:12px">Office copy</span>`;
+                  return `<tr><td><strong>${escapeHtml(d.title)}</strong></td><td>${escapeHtml(d.category)}</td><td>${d.is_public ? 'Public' : 'Staff'}</td><td>${link}</td></tr>`;
+                }).join('')}</tbody></table></div>`
+                : renderEmptyState({ title: 'No documents available', message: 'Authorized school PDFs will appear here.' }));
+            } else if (id === 'enquiries') {
+              const { data, error } = await sb.from('admission_applications').select('reference_no, applying_class, session_name, status, created_at').eq('assigned_to', auth.user.id).order('created_at', { ascending: false });
+              if (error) throw error;
+              c.innerHTML = `<div class="erp-page-head"><div><h1>Assigned Enquiries</h1><p>Only enquiries explicitly assigned to you by the Administrator appear here.</p></div></div>` + ((data || []).length
+                ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Ref</th><th>Class</th><th>Date</th><th>Status</th></tr></thead><tbody>${data.map(r => `<tr><td><code>${escapeHtml(r.reference_no)}</code></td><td>${escapeHtml(r.applying_class)}</td><td>${escapeHtml(formatDate(r.created_at))}</td><td><span class="badge ${statusBadgeClass(r.status.replace('_',' '))}">${escapeHtml(r.status.replace(/_/g,' '))}</span></td></tr>`).join('')}</tbody></table></div>`
+                : renderEmptyState({ title: 'No enquiries assigned', message: 'You have no assigned admission enquiries right now.' }));
+            } else if (id === 'complaints') {
+              const { data, error } = await sb.from('complaints').select('reference_no, category, status, created_at').eq('assigned_to', auth.user.id).order('created_at', { ascending: false });
+              if (error) throw error;
+              c.innerHTML = `<div class="erp-page-head"><div><h1>Assigned Grievances</h1><p>Only grievances assigned to you are visible.</p></div></div>` + ((data || []).length
+                ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Ref</th><th>Category</th><th>Date</th><th>Status</th></tr></thead><tbody>${data.map(r => `<tr><td><code>${escapeHtml(r.reference_no)}</code></td><td>${escapeHtml(r.category)}</td><td>${escapeHtml(formatDate(r.created_at))}</td><td><span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status.replace(/_/g,' '))}</span></td></tr>`).join('')}</tbody></table></div>`
+                : renderEmptyState({ title: 'No grievances assigned', message: 'You have no assigned grievances right now.' }));
+            } else if (id === 'security') {
+              c.innerHTML = `<div class="erp-page-head"><div><h1>Password Settings</h1></div></div>
+                <div class="panel stack" style="max-width:480px">
+                  <div class="field"><label for="np1">New Password (min 8 chars)</label><input id="np1" type="password" minlength="8" autocomplete="new-password">
+                    <div class="progress-track" style="margin-top:4px"><div class="progress-fill" id="tchBar" style="width:0%"></div></div>
+                    <span class="field-hint" id="tchLbl">Enter password</span>
+                  </div>
+                  <div class="field"><label for="np2">Confirm Password</label><input id="np2" type="password" autocomplete="new-password"></div>
+                  <button type="button" class="btn btn-primary" id="updPwdBtn">Update Password</button>
+                </div>`;
+              c.querySelector('#np1').addEventListener('input', ev => {
+                const r = checkPasswordStrength(ev.target.value);
+                c.querySelector('#tchBar').style.width = r.percent + '%';
+                c.querySelector('#tchBar').style.background = r.color;
+                c.querySelector('#tchLbl').textContent = `Strength: ${r.label}`;
+              });
+              c.querySelector('#updPwdBtn').addEventListener('click', async () => {
+                const p1 = c.querySelector('#np1').value, p2 = c.querySelector('#np2').value;
+                if (p1.length < 8 || p1 !== p2) { showToast('Use at least 8 characters and match both fields.', 'danger'); return; }
+                const { error } = await sb.auth.updateUser({ password: p1 });
+                if (error) { showToast(error.message, 'danger'); return; }
+                showToast('Password updated successfully.', 'success');
+                c.querySelector('#np1').value = ''; c.querySelector('#np2').value = '';
+              });
+            }
+          } catch (err) {
+            c.innerHTML = `<div class="callout callout-danger"><strong>Unable to load section:</strong> ${escapeHtml(err.message || 'Check connection and permissions.')}</div>`;
+          }
         }
-      }
-    });
+      });
+    }
+  } catch (err) {
+    showFatalError(err);
   }
 </script>
 </body>

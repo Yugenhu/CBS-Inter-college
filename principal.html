@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Principal's Message | CBS Inter College</title>
-<meta name="description" content="Principal's message and educational vision for Chandra Bhan Singh Inter College, Itbahra, Basti (demo preview content).">
+<meta name="description" content="Principal's message and educational vision for Chandra Bhan Singh Inter College, Itbahra, Basti.">
 <meta name="theme-color" content="#123D35">
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/principal">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css">
@@ -28,54 +28,72 @@
     </div>
   </section>
 
-  <!-- Module 01: Principal's Message (Demo Preview Content) -->
   <section class="section">
-    <div class="wrap stack-lg">
-      <div class="callout callout-preview">
-        <span class="callout-icon" aria-hidden="true">i</span>
-        <div><strong>Demo Preview Content:</strong> The portrait, name and message below are illustrative sample content added for website preview. Replace with the approved official Principal photograph, name and signed message from Chandra Bhan Singh Inter College.</div>
-      </div>
-
-      <div class="principal-layout">
-        <div class="stack-sm">
-          <div style="border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--cbs-line);background:var(--cbs-cream-dark);aspect-ratio:4/5">
-            <img src="/assets/demo/demo-principal.jpg" alt="Demo stock portrait representing Principal's office preview" width="800" height="1000" style="width:100%;height:100%;object-fit:cover;object-position:top center">
-          </div>
-          <div class="card card-cream stack-sm" style="padding:16px">
-            <span class="badge badge-gold badge-plain" style="justify-self:start">Demo Profile</span>
-            <strong style="font-size:18px">Dr. Rajesh Kumar [Demo]</strong>
-            <span class="profile-role">Principal (Sample Preview), CBS Inter College</span>
-            <span class="muted" style="font-size:13px">M.Sc., M.Ed., Ph.D. · Itbahra, Gaur Block, Basti</span>
-          </div>
-        </div>
-
-        <article class="principal-letter stack">
-          <blockquote>“True education shapes both a sharp mind and a compassionate heart. When curiosity meets discipline, every student discovers the confidence to rise.”</blockquote>
-          <div>
-            <span class="eyebrow">Welcome message (Demo)</span>
-            <h2 class="section-title" style="margin-top:10px">Guiding young learners with <em>purpose &amp; care.</em></h2>
-            <p class="muted">Dear Parents, Students, and Well-Wishers,</p>
-            <p class="muted">Since its establishment in 2009 in Itbahra, Gaur Block, Basti, Chandra Bhan Singh Inter College has aimed to provide a nurturing, disciplined, and value-based learning environment for every child — from Playway foundations through Class XII Science and Arts.</p>
-            <p class="muted">Our goal goes beyond examination results. Alongside strong UP Board academic preparation in both English and Hindi mediums, we encourage students to ask thoughtful questions, build good character, respect diversity, and grow into responsible citizens.</p>
-            <p class="muted">I warmly invite parents to remain active partners in their children's learning journey. Together, let us continue helping every student <em>Study, Grow, and Rise.</em></p>
-          </div>
-          <div class="card card-cream stack-sm">
-            <span class="eyebrow">Educational vision pillars</span>
-            <div class="grid-2" style="margin-top:8px">
-              <div><strong>Academic Foundation</strong><p class="muted" style="margin:4px 0 0;font-size:14px">Structured UP Board preparation across English and Hindi medium instruction.</p></div>
-              <div><strong>Character &amp; Safety</strong><p class="muted" style="margin:4px 0 0;font-size:14px">Encouraging curiosity, respect, responsibility and student wellbeing.</p></div>
-            </div>
-          </div>
-          <div style="border-top:1px solid var(--cbs-line);padding-top:14px;font-size:14px;color:var(--cbs-muted)">
-            <strong style="color:var(--cbs-ink)">Dr. Rajesh Kumar [Demo]</strong><br>
-            Principal (Preview Placeholder) · Signature hidden until authentic approved scan is supplied.
-          </div>
-        </article>
-      </div>
-    </div>
+    <div class="wrap stack-lg" id="principalRoot" aria-live="polite"></div>
   </section>
 </main>
 <footer class="footer" id="site-footer"></footer>
-<script type="module">import { initPublicShell } from '/assets/js/components/shell.js'; initPublicShell('principal');</script>
+<script type="module">
+  import { initPublicShell } from '/assets/js/components/shell.js';
+  import { getSupabase, storagePublicUrl } from '/assets/js/services/supabase-client.js';
+  import { renderEmptyState, renderSkeletonCards } from '/assets/js/components/ui.js';
+  import { escapeHtml } from '/assets/js/utils/validate.js';
+  initPublicShell('principal');
+
+  const root = document.getElementById('principalRoot');
+  root.innerHTML = renderSkeletonCards(2);
+
+  try {
+    const sb = await getSupabase();
+    const { data: pm, error } = await sb
+      .from('principal_message')
+      .select('principal_name, designation, quote_text, message_body, photo_path, is_approved')
+      .eq('is_approved', true)
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+
+    if (!pm || !pm.principal_name) {
+      root.innerHTML = renderEmptyState({
+        icon: '📝',
+        title: "Principal's message awaiting approval",
+        message: 'The official Principal photograph, name and approved message will appear here once published by the school administration.'
+      });
+    } else {
+      const isDemo = /\[demo\]/i.test(pm.principal_name);
+      const photoUrl = pm.photo_path ? storagePublicUrl(pm.photo_path) : '/assets/demo/demo-principal.jpg';
+      const paragraphs = String(pm.message_body || '').split(/\n+/).filter(Boolean).map(p => `<p class="muted">${escapeHtml(p)}</p>`).join('');
+      root.innerHTML = `
+        ${isDemo ? `<div class="callout callout-preview"><span class="callout-icon" aria-hidden="true">i</span><div><strong>Illustrative Sample Record:</strong> This entry is marked as demo content pending the approved official Principal photograph, name and signed message from the school office.</div></div>` : ''}
+        <div class="principal-layout">
+          <div class="stack-sm">
+            <div style="border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--cbs-line);background:var(--cbs-cream-dark);aspect-ratio:4/5">
+              <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(pm.principal_name)}" width="800" height="1000" style="width:100%;height:100%;object-fit:cover;object-position:top center">
+            </div>
+            <div class="card card-cream stack-sm" style="padding:16px">
+              ${isDemo ? `<span class="badge badge-gold badge-plain" style="justify-self:start">Demo Entry</span>` : ''}
+              <strong style="font-size:18px">${escapeHtml(pm.principal_name)}</strong>
+              <span class="profile-role">${escapeHtml(pm.designation || 'Principal')}, CBS Inter College</span>
+            </div>
+          </div>
+          <article class="principal-letter stack">
+            ${pm.quote_text ? `<blockquote>“${escapeHtml(pm.quote_text)}”</blockquote>` : ''}
+            <div>
+              <span class="eyebrow">Welcome message</span>
+              <h2 class="section-title" style="margin-top:10px">Guiding learners with <em>purpose &amp; care.</em></h2>
+              ${paragraphs || `<p class="muted">Message awaiting update.</p>`}
+            </div>
+            <div style="border-top:1px solid var(--cbs-line);padding-top:14px;font-size:14px;color:var(--cbs-muted)">
+              <strong style="color:var(--cbs-ink)">${escapeHtml(pm.principal_name)}</strong><br>
+              ${escapeHtml(pm.designation || 'Principal')}, Chandra Bhan Singh Inter College
+            </div>
+          </article>
+        </div>
+      `;
+    }
+  } catch {
+    root.innerHTML = `<div class="callout callout-danger">Unable to load Principal's message right now. Please try again later.</div>`;
+  }
+</script>
 </body>
 </html>

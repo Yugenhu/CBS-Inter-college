@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Management &amp; Leadership | CBS Inter College</title>
-<meta name="description" content="Management and leadership directory preview for Chandra Bhan Singh Inter College.">
+<meta name="description" content="Management and leadership directory for Chandra Bhan Singh Inter College.">
 <meta name="theme-color" content="#123D35">
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/management">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css">
@@ -28,73 +28,57 @@
     </div>
   </section>
 
-  <!-- Module 02: Management and Leadership (Demo Preview) -->
   <section class="section">
-    <div class="wrap stack-lg">
-      <div class="callout callout-preview">
-        <span class="callout-icon" aria-hidden="true">i</span>
-        <div><strong>Demo Preview Profiles:</strong> Fictional sample names are shown to demonstrate the leadership directory layout. Replace with verified school management records before official release.</div>
-      </div>
-
-      <div class="grid-3">
-        <article class="profile-card">
-          <div class="row-wrap" style="flex-wrap:nowrap">
-            <div class="profile-avatar" aria-hidden="true">CS</div>
-            <div><span class="profile-role">Chairman / Management [Demo]</span><h3>Shri Mahesh Singh [Demo]</h3></div>
-          </div>
-          <p class="profile-meta">Guides institutional vision, campus stewardship, community outreach and long-term academic standards.</p>
-          <span class="badge badge-gold badge-plain" style="justify-self:start">Demo Profile</span>
-        </article>
-
-        <article class="profile-card">
-          <div class="row-wrap" style="flex-wrap:nowrap">
-            <div class="profile-avatar" aria-hidden="true">SK</div>
-            <div><span class="profile-role">Manager / Director [Demo]</span><h3>Shri Sandeep Kumar [Demo]</h3></div>
-          </div>
-          <p class="profile-meta">Oversees daily administration, parent communication, infrastructure upgrades and admissions coordination.</p>
-          <span class="badge badge-gold badge-plain" style="justify-self:start">Demo Profile</span>
-        </article>
-
-        <article class="profile-card">
-          <div class="row-wrap" style="flex-wrap:nowrap">
-            <div class="profile-avatar"><img src="/assets/demo/demo-principal.jpg" alt="Demo principal avatar"></div>
-            <div><span class="profile-role">Principal [Demo]</span><h3>Dr. Rajesh Kumar [Demo]</h3></div>
-          </div>
-          <p class="profile-meta">Leads academic operations, faculty mentoring, student discipline and UP Board examination readiness.</p>
-          <a href="/principal" class="btn btn-outline btn-compact" style="justify-self:start">Principal's desk →</a>
-        </article>
-
-        <article class="profile-card">
-          <div class="row-wrap" style="flex-wrap:nowrap">
-            <div class="profile-avatar" aria-hidden="true">AV</div>
-            <div><span class="profile-role">Vice Principal [Demo]</span><h3>Mrs. Anjali Verma [Demo]</h3></div>
-          </div>
-          <p class="profile-meta">Coordinates daily timetables, internal assessments, student wellbeing and co-curricular events.</p>
-          <span class="badge badge-gold badge-plain" style="justify-self:start">Demo Profile</span>
-        </article>
-
-        <article class="profile-card">
-          <div class="row-wrap" style="flex-wrap:nowrap">
-            <div class="profile-avatar" aria-hidden="true">PM</div>
-            <div><span class="profile-role">Academic Coordinator [Demo]</span><h3>Mr. Prakash Mishra [Demo]</h3></div>
-          </div>
-          <p class="profile-meta">Oversees curriculum progression and foundational learning for Playway through Class VIII.</p>
-          <span class="badge badge-gold badge-plain" style="justify-self:start">Demo Profile</span>
-        </article>
-
-        <article class="profile-card">
-          <div class="row-wrap" style="flex-wrap:nowrap">
-            <div class="profile-avatar" aria-hidden="true">NT</div>
-            <div><span class="profile-role">Senior Wing Coordinator [Demo]</span><h3>Mrs. Neha Tiwari [Demo]</h3></div>
-          </div>
-          <p class="profile-meta">Supports High School (IX–X) and Senior Secondary Science &amp; Arts board exam planning.</p>
-          <span class="badge badge-gold badge-plain" style="justify-self:start">Demo Profile</span>
-        </article>
-      </div>
-    </div>
+    <div class="wrap stack-lg" id="mgmtRoot" aria-live="polite"></div>
   </section>
 </main>
 <footer class="footer" id="site-footer"></footer>
-<script type="module">import { initPublicShell } from '/assets/js/components/shell.js'; initPublicShell('management');</script>
+<script type="module">
+  import { initPublicShell } from '/assets/js/components/shell.js';
+  import { getSupabase, storagePublicUrl } from '/assets/js/services/supabase-client.js';
+  import { renderEmptyState, renderSkeletonCards } from '/assets/js/components/ui.js';
+  import { escapeHtml } from '/assets/js/utils/validate.js';
+  initPublicShell('management');
+
+  const root = document.getElementById('mgmtRoot');
+  root.innerHTML = renderSkeletonCards(3);
+
+  try {
+    const sb = await getSupabase();
+    const { data, error } = await sb
+      .from('leadership_profiles')
+      .select('id, full_name, role_title, bio, photo_path, sort_order')
+      .eq('is_published', true)
+      .order('sort_order', { ascending: true });
+    if (error) throw error;
+    const list = data || [];
+    if (!list.length) {
+      root.innerHTML = renderEmptyState({
+        icon: '🏛',
+        title: 'Leadership profiles awaiting verification',
+        message: 'Verified management and leadership profiles published through the Admin Panel will appear here.'
+      });
+    } else {
+      const hasDemo = list.some(m => /\[demo\]/i.test(m.full_name) || /\[demo\]/i.test(m.role_title));
+      root.innerHTML = `
+        ${hasDemo ? `<div class="callout callout-preview"><span class="callout-icon" aria-hidden="true">i</span><div><strong>Illustrative Sample Profiles:</strong> Entries marked [Demo] are sample records pending verified school management profiles. Update or replace them in the Admin Panel under Management Profiles.</div></div>` : ''}
+        <div class="grid-3">${list.map(m => {
+          const initials = m.full_name.replace(/\[.*?\]/g, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'CB';
+          const photo = m.photo_path ? `<img src="${escapeHtml(storagePublicUrl(m.photo_path))}" alt="${escapeHtml(m.full_name)}">` : escapeHtml(initials);
+          return `<article class="profile-card">
+            <div class="row-wrap" style="flex-wrap:nowrap">
+              <div class="profile-avatar" aria-hidden="true">${photo}</div>
+              <div><span class="profile-role">${escapeHtml(m.role_title)}</span><h3>${escapeHtml(m.full_name)}</h3></div>
+            </div>
+            ${m.bio ? `<p class="profile-meta">${escapeHtml(m.bio)}</p>` : ''}
+            ${/\[demo\]/i.test(m.full_name) ? `<span class="badge badge-gold badge-plain" style="justify-self:start">Demo Entry</span>` : ''}
+          </article>`;
+        }).join('')}</div>
+      `;
+    }
+  } catch {
+    root.innerHTML = `<div class="callout callout-danger">Unable to load leadership directory right now. Please try again later.</div>`;
+  }
+</script>
 </body>
 </html>

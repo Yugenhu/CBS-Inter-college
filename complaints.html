@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Complaint &amp; Grievance Portal | CBS Inter College</title>
-<meta name="description" content="Submit feedback or preview grievance reference tracking for Chandra Bhan Singh Inter College (Stage A simulation).">
+<title>Grievance &amp; Complaint Portal | CBS Inter College</title>
+<meta name="description" content="Submit feedback or grievances directly to Chandra Bhan Singh Inter College and track your reference status securely.">
 <meta name="robots" content="noindex,follow">
 <meta name="theme-color" content="#123D35">
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/complaints">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css">
@@ -24,22 +24,21 @@
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Grievance Portal</span></nav>
       <div class="page-intro-grid">
         <h1>Complaint &amp; <em>grievance.</em></h1>
-        <p>Submit feedback through our structured review workflow or preview reference-number status tracking.</p>
+        <p>Submit a concern directly to the school administration office or track updates using your reference number and registered mobile number.</p>
       </div>
     </div>
   </section>
 
-  <!-- Modules 10 & 29: Grievance Submission + Tracking Preview -->
   <section class="section">
     <div class="wrap stack-lg">
       <div class="callout callout-info">
         <span class="callout-icon" aria-hidden="true">i</span>
-        <div><strong>Direct Office Grievance Portal:</strong> Submissions are saved securely in the school database and assigned a unique reference number. For urgent matters, call <a href="tel:+919838280008" style="text-decoration:underline;font-weight:700">+91 98382 80008</a>.</div>
+        <div><strong>Confidential Office Portal:</strong> Submissions are saved securely in the school database with a unique reference number. Personal details are never shown publicly. For urgent matters, call <a href="tel:+919838280008" style="text-decoration:underline;font-weight:700">+91 98382 80008</a>.</div>
       </div>
 
       <div class="tab-group" role="tablist" aria-label="Grievance actions">
-        <button type="button" class="tab-btn active" id="tabSubmit" role="tab" aria-selected="true">Submit Grievance (Preview)</button>
-        <button type="button" class="tab-btn" id="tabTrack" role="tab" aria-selected="false">Track Reference Status</button>
+        <button type="button" class="tab-btn active" id="tabSubmit" role="tab" aria-selected="true">Submit Grievance</button>
+        <button type="button" class="tab-btn" id="tabTrack" role="tab" aria-selected="false">Track Status</button>
       </div>
 
       <div id="submitPanel" class="card" style="max-width:760px">
@@ -47,11 +46,11 @@
           <div class="form-grid">
             <div class="field">
               <label for="grvName">Your name <span class="req">*</span></label>
-              <input id="grvName" name="name" required maxlength="90" placeholder="Full name">
+              <input id="grvName" name="name" required maxlength="120" placeholder="Full name">
               <span class="field-error" data-error-for="grvName"></span>
             </div>
             <div class="field">
-              <label for="grvPhone">Contact number <span class="req">*</span></label>
+              <label for="grvPhone">Mobile number <span class="req">*</span></label>
               <input id="grvPhone" name="phone" type="tel" required placeholder="10-digit mobile number">
               <span class="field-error" data-error-for="grvPhone"></span>
             </div>
@@ -64,28 +63,27 @@
               <label for="grvCat">Category <span class="req">*</span></label>
               <select id="grvCat" name="category" required>
                 <option value="">Select category</option>
-                <option>Academic / Homework</option>
-                <option>Attendance / Records</option>
-                <option>Fees / Administration</option>
+                <option>Academics / Classroom</option>
+                <option>Administration / Office</option>
+                <option>Fees / Receipts</option>
                 <option>Infrastructure / Sanitation</option>
-                <option>Transport / Safety</option>
+                <option>Student Safety / Transport</option>
                 <option>Other Feedback</option>
               </select>
               <span class="field-error" data-error-for="grvCat"></span>
             </div>
             <div class="field span-2">
               <label for="grvDesc">Description <span class="req">*</span></label>
-              <textarea id="grvDesc" name="description" required minlength="15" maxlength="1200" placeholder="Describe the concern clearly (do not enter sensitive private IDs during Stage A preview)."></textarea>
+              <textarea id="grvDesc" name="description" required minlength="15" maxlength="2000" placeholder="Please describe your concern clearly (minimum 15 characters). Do not include sensitive identity numbers."></textarea>
               <span class="field-error" data-error-for="grvDesc"></span>
             </div>
             <div class="field span-2">
-              <label for="grvFile">Optional attachment (UI preview only — not uploaded)</label>
-              <input id="grvFile" name="attachment" type="file" accept=".pdf,.jpg,.jpeg,.png">
-              <span class="field-hint">Max 5 MB in Stage B private encrypted storage.</span>
+              <label class="checkbox-row"><input type="checkbox" id="grvPrivacy" name="privacy" required> I agree that CBS Inter College may use my contact number to review and respond to this grievance. (<a href="/privacy" style="text-decoration:underline">Privacy Policy</a>)</label>
+              <span class="field-error" data-error-for="grvPrivacy"></span>
             </div>
           </div>
           <div class="row-wrap">
-            <button type="submit" class="btn btn-primary">Review submission →</button>
+            <button type="submit" class="btn btn-primary">Review &amp; Continue →</button>
           </div>
         </form>
         <div id="grvReview" hidden class="stack"></div>
@@ -93,21 +91,21 @@
 
       <div id="trackPanel" class="card stack" style="max-width:760px" hidden>
         <div>
-          <h2 style="margin:0 0 4px;font-size:20px">Track Grievance Reference</h2>
-          <p class="muted" style="margin:0;font-size:14px">Try sample preview codes: <code>CBS-GRV-PRV-101</code> or <code>CBS-GRV-PRV-102</code> (or a reference generated above in this session).</p>
+          <h2 style="margin:0 0 4px;font-size:20px">Track Grievance Status</h2>
+          <p class="muted" style="margin:0;font-size:14px">Enter both your reference number and registered mobile number.</p>
         </div>
         <form id="trackForm" class="stack-sm" novalidate>
           <div class="form-grid">
             <div class="field">
               <label for="trackInput">Reference Number <span class="req">*</span></label>
-              <input type="text" id="trackInput" placeholder="e.g. CBS-GRV-2026-123456">
+              <input type="text" id="trackInput" required placeholder="CBS-GRV-XXXXXXXX" style="font-family:var(--font-mono)">
             </div>
             <div class="field">
-              <label for="trackPhone">Registered Contact Mobile <span class="req">*</span></label>
-              <input type="tel" id="trackPhone" placeholder="10-digit mobile used during submission">
+              <label for="trackPhone">Registered Mobile <span class="req">*</span></label>
+              <input type="tel" id="trackPhone" required placeholder="10-digit mobile number">
             </div>
           </div>
-          <button type="submit" class="btn btn-primary" style="justify-self:start">Track status</button>
+          <button type="submit" class="btn btn-primary" id="trackSubmitBtn" style="justify-self:start">Check Status</button>
         </form>
         <div id="trackResult" aria-live="polite"></div>
       </div>
@@ -117,8 +115,8 @@
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
-  import { api } from '/assets/js/services/index.js';
-  import { validateForm, escapeHtml, formatDate } from '/assets/js/utils/validate.js';
+  import { invokeEdge } from '/assets/js/services/supabase-client.js';
+  import { validateForm, cleanPhone, escapeHtml, formatDate } from '/assets/js/utils/validate.js';
   import { statusBadgeClass, renderSkeletonCards } from '/assets/js/components/ui.js';
   initPublicShell('complaints');
 
@@ -144,45 +142,65 @@
     if (!validateForm(form)) return;
     const payload = {
       name: form.name.value.trim(),
-      phone: form.phone.value.trim(),
+      phone: cleanPhone(form.phone.value),
       email: form.email.value.trim(),
       category: form.category.value,
-      description: form.description.value.trim(),
-      fileName: form.attachment.files[0]?.name || 'None attached'
+      description: form.description.value.trim()
     };
     form.hidden = true;
     review.hidden = false;
     review.innerHTML = `
-      <div class="callout callout-info"><strong>Review details before simulated submission</strong></div>
+      <div class="callout callout-info"><strong>Please confirm your grievance details before submitting.</strong></div>
       <dl class="cert-meta-grid">
         <div><dt>Name</dt><dd>${escapeHtml(payload.name)}</dd></div>
-        <div><dt>Contact</dt><dd>${escapeHtml(payload.phone)}</dd></div>
+        <div><dt>Mobile</dt><dd>${escapeHtml(payload.phone)}</dd></div>
         <div><dt>Category</dt><dd>${escapeHtml(payload.category)}</dd></div>
-        <div><dt>Attachment</dt><dd>${escapeHtml(payload.fileName)}</dd></div>
+        <div><dt>Email</dt><dd>${escapeHtml(payload.email || 'Not provided')}</dd></div>
       </dl>
       <p style="margin:0;font-size:14px"><strong>Description:</strong> ${escapeHtml(payload.description)}</p>
+      <div id="grvSubmitErr"></div>
       <div class="row-wrap">
-        <button type="button" class="btn btn-primary" id="confirmSimBtn">Simulate Submission</button>
+        <button type="button" class="btn btn-primary" id="confirmBtn">Submit Grievance</button>
         <button type="button" class="btn btn-outline" id="backEditBtn">Edit</button>
       </div>
     `;
     review.querySelector('#backEditBtn').addEventListener('click', () => { review.hidden = true; form.hidden = false; });
-    review.querySelector('#confirmSimBtn').addEventListener('click', async (ev) => {
-      ev.target.disabled = true;
-      ev.target.textContent = 'Simulating...';
-      const res = await api.submitComplaint(payload);
+    review.querySelector('#confirmBtn').addEventListener('click', async (ev) => {
+      const btn = ev.target;
+      const errBox = review.querySelector('#grvSubmitErr');
+      btn.disabled = true; btn.textContent = 'Submitting...'; errBox.innerHTML = '';
+      const res = await invokeEdge('submit-complaint', payload);
+      if (!res.ok || !res.data?.ref) {
+        btn.disabled = false; btn.textContent = 'Submit Grievance';
+        errBox.innerHTML = `<div class="callout callout-danger">${escapeHtml(res.data?.error || 'Could not submit grievance. Please try again.')}</div>`;
+        return;
+      }
+      const ref = res.data.ref;
       review.innerHTML = `
         <div class="callout callout-success">
-          <span class="callout-icon">✓</span>
-          <div><strong>Grievance Recorded:</strong> Your reference ID is <code>${escapeHtml(res.ref)}</code>. Keep it along with your mobile number to track updates.</div>
+          <div>
+            <strong>Grievance submitted successfully.</strong>
+            <p class="hindi-copy" lang="hi" style="margin:6px 0 0;font-size:14px">आपकी शिकायत विद्यालय कार्यालय को सफलतापूर्वक प्राप्त हो गई है। कृपया अपना संदर्भ नंबर सुरक्षित रखें।</p>
+          </div>
         </div>
-        <div class="row-wrap">
-          <button type="button" class="btn btn-primary" id="trackThisBtn">Preview in tracker →</button>
-          <button type="button" class="btn btn-outline" id="newFormBtn">Start another preview</button>
+        <div class="card card-cream stack-sm" style="text-align:center">
+          <span style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--cbs-muted)">Grievance Reference Number</span>
+          <strong style="font-family:var(--font-mono);font-size:24px;color:var(--cbs-green-900)">${escapeHtml(ref)}</strong>
+          <div class="muted" style="font-size:13px">Submitted: ${escapeHtml(formatDate(res.data.submittedAt))} · Status: <strong>Received</strong></div>
+        </div>
+        <div class="row-wrap no-print">
+          <button type="button" class="btn btn-primary btn-sm" id="copyGrvRef">Copy reference</button>
+          <button type="button" class="btn btn-gold btn-sm" id="trackThisBtn">Track status →</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print acknowledgement</button>
+          <button type="button" class="btn btn-outline btn-sm" id="newFormBtn">Submit another</button>
         </div>
       `;
+      review.querySelector('#copyGrvRef').addEventListener('click', (e2) => {
+        navigator.clipboard?.writeText(ref);
+        e2.target.textContent = 'Copied!';
+      });
       review.querySelector('#trackThisBtn').addEventListener('click', () => {
-        document.getElementById('trackInput').value = res.ref;
+        document.getElementById('trackInput').value = ref;
         document.getElementById('trackPhone').value = payload.phone;
         switchTab('track');
         document.getElementById('trackForm').dispatchEvent(new Event('submit'));
@@ -196,28 +214,34 @@
   document.getElementById('trackForm').addEventListener('submit', async e => {
     e.preventDefault();
     const out = document.getElementById('trackResult');
+    const btn = document.getElementById('trackSubmitBtn');
     const ref = document.getElementById('trackInput').value.trim();
-    const phone = document.getElementById('trackPhone').value.trim();
-    if (!ref || phone.replace(/[^0-9]/g, '').length < 10) { out.innerHTML = `<div class="callout callout-danger">Please enter both your reference number and registered 10-digit mobile number.</div>`; return; }
-    out.innerHTML = renderSkeletonCards(1);
-    const res = await api.trackComplaint(ref, phone);
-    if (!res.found) {
-      out.innerHTML = `<div class="callout callout-danger">${escapeHtml(res.error || 'No matching record found for that reference number and phone.')}</div>`;
+    const phone = cleanPhone(document.getElementById('trackPhone').value);
+    if (!ref || phone.length < 10) {
+      out.innerHTML = `<div class="callout callout-danger">Please enter both your reference number and registered 10-digit mobile number.</div>`;
       return;
     }
-    const c = res.entry;
+    btn.disabled = true; btn.textContent = 'Checking...';
+    out.innerHTML = renderSkeletonCards(1);
+    const res = await invokeEdge('track-complaint', { ref, phone });
+    btn.disabled = false; btn.textContent = 'Check Status';
+    if (!res.ok || !res.data?.found) {
+      out.innerHTML = `<div class="callout callout-danger">${escapeHtml(res.data?.error || 'No grievance matched the reference number and mobile number provided.')}</div>`;
+      return;
+    }
+    const c = res.data.entry;
     out.innerHTML = `
       <div class="card card-cream stack">
         <div class="row-between">
           <div><code style="font-weight:700">${escapeHtml(c.ref)}</code><h3 style="margin:4px 0 0">${escapeHtml(c.category)}</h3></div>
-          <span class="badge ${statusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>
+          <span class="badge ${statusBadgeClass(c.status.replace('_',' '))}" style="text-transform:capitalize">${escapeHtml(c.status.replace(/_/g,' '))}</span>
         </div>
-        <p class="muted" style="margin:0;font-size:14px">${escapeHtml(c.description)}</p>
-        <div class="callout callout-info" style="font-size:13px"><strong>Latest Response:</strong> ${escapeHtml(c.response)}</div>
+        <p class="muted" style="margin:0;font-size:13px">Submitted: ${escapeHtml(formatDate(c.date))} · Updated: ${escapeHtml(formatDate(c.updatedAt || c.date))}</p>
+        <div class="callout callout-info" style="font-size:14px"><strong>School Office Update:</strong> ${escapeHtml(c.response)}</div>
         <div>
-          <strong style="display:block;margin-bottom:10px;font-size:14px">Status Timeline (Preview)</strong>
+          <strong style="display:block;margin-bottom:10px;font-size:14px">Status Timeline</strong>
           <div class="timeline">
-            ${c.timeline.map((t, i) => `<div class="timeline-item ${i === c.timeline.length - 1 ? 'active' : ''}"><strong>${escapeHtml(t.label)}</strong><time>${escapeHtml(formatDate(t.date))}</time><p>${escapeHtml(t.note)}</p></div>`).join('')}
+            ${(c.timeline || []).map((t, i, arr) => `<div class="timeline-item ${i === arr.length - 1 ? 'active' : ''}"><strong style="text-transform:capitalize">${escapeHtml(t.label.replace(/_/g,' '))}</strong><time>${escapeHtml(formatDate(t.date))}</time><p>${escapeHtml(t.note)}</p></div>`).join('')}
           </div>
         </div>
       </div>

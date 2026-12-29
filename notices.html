@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/notices">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css">
@@ -28,14 +28,9 @@
     </div>
   </section>
 
-  <!-- Notice Board -->
   <section class="section">
     <div class="wrap stack-lg">
-      <div class="callout callout-preview">
-        <span class="callout-icon" aria-hidden="true">i</span>
-        <div><strong>Preview Mode:</strong> Items below are clearly labeled <em>Sample Preview</em> entries demonstrating pinned, important, PDF-attached and archived notice cards. No fabricated announcement is presented as an official school circular.</div>
-      </div>
-
+      <div id="noticeDemoBanner"></div>
       <div class="row-between">
         <div class="chip-group" id="noticeCats" role="group" aria-label="Filter notices by category">
           <button type="button" class="chip active" data-cat="All" aria-pressed="true">All</button>
@@ -54,75 +49,95 @@
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
-  import { api } from '/assets/js/services/index.js';
-  import { openModal, renderEmptyState, renderSkeletonCards, showToast } from '/assets/js/components/ui.js';
+  import { getSupabase, storagePublicUrl } from '/assets/js/services/supabase-client.js';
+  import { openModal, renderEmptyState, renderSkeletonCards } from '/assets/js/components/ui.js';
   import { escapeHtml, formatDate } from '/assets/js/utils/validate.js';
   initPublicShell('notices');
 
   let activeCat = 'All';
   const listEl = document.getElementById('noticeList');
   const archivedToggle = document.getElementById('showArchived');
+  const banner = document.getElementById('noticeDemoBanner');
 
   function monthShort(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { month: 'short' }); }
   function dayNum(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit' }); }
 
   function openNoticeDetail(n) {
+    const pdfUrl = n.attachment_path ? storagePublicUrl(n.attachment_path, 'public-assets') : '';
     openModal({
       title: n.title,
       bodyHtml: `
         <div class="stack-sm">
           <div class="row-wrap">
             <span class="badge badge-gold badge-plain">${escapeHtml(n.category)}</span>
-            ${n.pinned ? '<span class="badge badge-info">Pinned</span>' : ''}
-            ${n.important ? '<span class="badge badge-danger">Important</span>' : ''}
-            <span class="muted" style="font-size:13px">Date: ${escapeHtml(formatDate(n.date))}</span>
+            ${n.is_pinned ? '<span class="badge badge-info">Pinned</span>' : ''}
+            ${n.is_important ? '<span class="badge badge-danger">Important</span>' : ''}
+            <span class="muted" style="font-size:13px">Date: ${escapeHtml(formatDate(n.notice_date))}</span>
           </div>
-          <p style="margin:6px 0">${escapeHtml(n.body)}</p>
-          ${n.hasPdf ? `<div class="callout callout-info"><span class="callout-icon">📄</span><div><strong>Attachment:</strong> ${escapeHtml(n.pdfName)}</div></div>` : ''}
+          <p style="margin:6px 0;white-space:pre-line">${escapeHtml(n.body)}</p>
+          ${pdfUrl ? `<a class="btn btn-primary btn-sm" style="justify-self:start" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener">Download attached PDF →</a>` : ''}
         </div>
       `,
-      footerHtml: `<button type="button" class="btn btn-primary" data-modal-close>Close</button>`
+      footerHtml: `<button type="button" class="btn btn-outline" data-modal-close>Close</button>`
     });
   }
 
   async function load() {
     listEl.innerHTML = renderSkeletonCards(2);
-    const items = await api.listNotices({ category: activeCat, includeArchived: archivedToggle.checked });
-    if (!items.length) {
-      listEl.innerHTML = renderEmptyState({ icon: '📋', title: 'No notices in this category', message: 'Try selecting another category or including archived notices.' });
-      return;
-    }
-    const sorted = [...items].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-    listEl.innerHTML = sorted.map(n => `
-      <article class="notice-card ${n.pinned ? 'pinned' : ''} ${n.important ? 'important' : ''}">
-        <div class="notice-date"><strong>${dayNum(n.date)}</strong><span>${monthShort(n.date)}</span></div>
-        <div class="notice-body">
-          <div class="row-wrap" style="gap:6px">
-            <span class="badge badge-green badge-plain">${escapeHtml(n.category)}</span>
-            ${n.pinned ? '<span class="badge badge-gold">Pinned</span>' : ''}
-            ${n.important ? '<span class="badge badge-danger">Important</span>' : ''}
-            ${n.archived ? '<span class="badge badge-neutral">Archived</span>' : ''}
-            ${n.hasPdf ? '<span class="badge badge-info badge-plain">PDF Slot</span>' : ''}
+    try {
+      const sb = await getSupabase();
+      let q = sb
+        .from('notices')
+        .select('id, title, category, summary, body, notice_date, is_pinned, is_important, is_archived, attachment_path')
+        .eq('is_published', true)
+        .order('is_pinned', { ascending: false })
+        .order('notice_date', { ascending: false });
+      if (!archivedToggle.checked) q = q.eq('is_archived', false);
+      if (activeCat !== 'All') q = q.eq('category', activeCat);
+      const { data, error } = await q;
+      if (error) throw error;
+      const items = data || [];
+      if (items.some(n => /\[demo\]/i.test(n.title))) {
+        banner.innerHTML = `<div class="callout callout-preview"><span class="callout-icon" aria-hidden="true">i</span><div><strong>Illustrative Notices Present:</strong> Entries labeled [Demo] are sample notices. Official school circulars published in the Admin Panel appear here automatically.</div></div>`;
+      } else {
+        banner.innerHTML = '';
+      }
+      if (!items.length) {
+        listEl.innerHTML = renderEmptyState({ icon: '📋', title: 'No notices in this category', message: 'Try selecting another category or including archived notices.' });
+        return;
+      }
+      listEl.innerHTML = items.map(n => `
+        <article class="notice-card ${n.is_pinned ? 'pinned' : ''} ${n.is_important ? 'important' : ''}">
+          <div class="notice-date"><strong>${dayNum(n.notice_date)}</strong><span>${monthShort(n.notice_date)}</span></div>
+          <div class="notice-body">
+            <div class="row-wrap" style="gap:6px">
+              <span class="badge badge-green badge-plain">${escapeHtml(n.category)}</span>
+              ${n.is_pinned ? '<span class="badge badge-gold">Pinned</span>' : ''}
+              ${n.is_important ? '<span class="badge badge-danger">Important</span>' : ''}
+              ${n.is_archived ? '<span class="badge badge-neutral">Archived</span>' : ''}
+              ${n.attachment_path ? '<span class="badge badge-info badge-plain">PDF Attached</span>' : ''}
+            </div>
+            <h3>${escapeHtml(n.title)}</h3>
+            <p>${escapeHtml(n.summary)}</p>
           </div>
-          <h3>${escapeHtml(n.title)}</h3>
-          <p>${escapeHtml(n.summary)}</p>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm notice-action" data-notice-id="${n.id}">Read notice →</button>
-      </article>
-    `).join('');
+          <button type="button" class="btn btn-outline btn-sm notice-action" data-notice-id="${n.id}">Read notice →</button>
+        </article>
+      `).join('');
 
-    listEl.querySelectorAll('[data-notice-id]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const found = items.find(x => x.id === btn.dataset.noticeId);
-        if (found) openNoticeDetail(found);
+      listEl.querySelectorAll('[data-notice-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = items.find(x => x.id === btn.dataset.noticeId);
+          if (found) openNoticeDetail(found);
+        });
       });
-    });
 
-    // Direct URL detail support (?id=...)
-    const qId = new URLSearchParams(location.search).get('id');
-    if (qId) {
-      const target = items.find(x => x.id === qId);
-      if (target) openNoticeDetail(target);
+      const qId = new URLSearchParams(location.search).get('id');
+      if (qId) {
+        const target = items.find(x => x.id === qId);
+        if (target) openNoticeDetail(target);
+      }
+    } catch {
+      listEl.innerHTML = `<div class="callout callout-danger">Unable to load notices right now. Please try again later.</div>`;
     }
   }
 

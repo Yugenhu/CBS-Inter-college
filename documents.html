@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Digital Document Centre | CBS Inter College</title>
-<meta name="description" content="Categorized forms, fee circulars, academic calendars and approved policies for Chandra Bhan Singh Inter College.">
+<meta name="description" content="Download official school forms, admission forms, circulars, fee schedules, academic calendars and approved policies from Chandra Bhan Singh Inter College.">
 <meta name="theme-color" content="#123D35">
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/documents">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css">
@@ -23,19 +23,13 @@
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Document Centre</span></nav>
       <div class="page-intro-grid">
         <h1>Digital <em>document centre.</em></h1>
-        <p>Centralized access to school forms, admission forms, circulars, fee schedules, calendars and approved policies.</p>
+        <p>Download verified school forms, admission forms, circulars, fee schedules, calendars and approved policies.</p>
       </div>
     </div>
   </section>
 
-  <!-- Module 13: Digital Document Centre -->
   <section class="section">
     <div class="wrap stack-lg">
-      <div class="callout callout-preview">
-        <span class="callout-icon" aria-hidden="true">i</span>
-        <div><strong>Document Slots Ready:</strong> Verified PDF files have not yet been supplied by the school office. No placeholder PDFs impersonate official school documents.</div>
-      </div>
-
       <div class="toolbar">
         <div class="search-box">
           <span class="search-ico" aria-hidden="true">⌕</span>
@@ -52,49 +46,76 @@
         </select>
       </div>
 
-      <div id="docList" class="grid-3"></div>
+      <div id="docList" aria-live="polite"></div>
     </div>
   </section>
 </main>
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
-  import { mockService } from '/assets/js/services/mock-adapter.js';
-  import { renderEmptyState, showToast } from '/assets/js/components/ui.js';
-  import { escapeHtml } from '/assets/js/utils/validate.js';
+  import { getSupabase, storagePublicUrl } from '/assets/js/services/supabase-client.js';
+  import { renderEmptyState, renderSkeletonCards } from '/assets/js/components/ui.js';
+  import { escapeHtml, formatDate } from '/assets/js/utils/validate.js';
   initPublicShell('documents');
 
-  const docs = await mockService.listDocuments();
   const listEl = document.getElementById('docList');
   const searchEl = document.getElementById('docSearch');
   const catEl = document.getElementById('docCat');
+  let docs = [];
 
   function render() {
     const q = searchEl.value.trim().toLowerCase();
     const list = docs.filter(d => (catEl.value === 'All' || d.category === catEl.value) && (!q || `${d.title} ${d.category}`.toLowerCase().includes(q)));
+    if (!docs.length) {
+      listEl.className = '';
+      listEl.innerHTML = renderEmptyState({
+        icon: '📁',
+        title: 'Official documents awaiting upload',
+        message: 'Approved school forms, calendars and circulars published by the school office will appear here automatically.'
+      });
+      return;
+    }
     if (!list.length) {
       listEl.className = '';
-      listEl.innerHTML = renderEmptyState({ icon: '📁', title: 'No documents match your filter', message: 'Try clearing the search query or selecting All categories.' });
+      listEl.innerHTML = renderEmptyState({ icon: '⌕', title: 'No documents match your filter', message: 'Try clearing the search query or selecting All categories.' });
       return;
     }
     listEl.className = 'grid-3';
-    listEl.innerHTML = list.map(d => `
-      <article class="card stack-sm">
-        <div class="row-between">
-          <span class="badge badge-danger badge-plain">${escapeHtml(d.type)}</span>
-          <span class="badge badge-warning">${escapeHtml(d.status)}</span>
-        </div>
-        <h3 style="margin:4px 0 0;font-size:17px">${escapeHtml(d.title)}</h3>
-        <p class="muted" style="margin:0;font-size:13px">${escapeHtml(d.category)} · ${escapeHtml(d.updated)}</p>
-        <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;justify-self:start" data-doc-btn>Awaiting official upload</button>
-      </article>
-    `).join('');
-    listEl.querySelectorAll('[data-doc-btn]').forEach(b => b.addEventListener('click', () => showToast('Official PDF file has not been supplied yet.', 'warning')));
+    listEl.innerHTML = list.map(d => {
+      const url = storagePublicUrl(d.storage_path, 'public-assets');
+      return `
+        <article class="card stack-sm">
+          <div class="row-between">
+            <span class="badge badge-danger badge-plain">${escapeHtml(d.file_type || 'PDF')}</span>
+            <span class="badge badge-success">Available</span>
+          </div>
+          <h3 style="margin:4px 0 0;font-size:17px">${escapeHtml(d.title)}</h3>
+          <p class="muted" style="margin:0;font-size:13px">${escapeHtml(d.category)} · ${escapeHtml(formatDate(d.created_at))}</p>
+          <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="margin-top:6px;justify-self:start">Download PDF →</a>
+        </article>`;
+    }).join('');
+  }
+
+  async function load() {
+    listEl.innerHTML = renderSkeletonCards(3);
+    try {
+      const sb = await getSupabase();
+      const { data, error } = await sb
+        .from('documents')
+        .select('id, title, category, file_type, storage_path, created_at')
+        .eq('is_public', true)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      docs = data || [];
+      render();
+    } catch {
+      listEl.innerHTML = `<div class="callout callout-danger">Unable to load documents right now. Please try again later.</div>`;
+    }
   }
 
   searchEl.addEventListener('input', render);
   catEl.addEventListener('change', render);
-  render();
+  load();
 </script>
 </body>
 </html>

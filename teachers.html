@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teachers Directory | CBS Inter College</title>
-<meta name="description" content="Searchable faculty directory preview for Chandra Bhan Singh Inter College with department and subject filters.">
+<meta name="description" content="Searchable faculty directory for Chandra Bhan Singh Inter College with department and subject filters.">
 <meta name="theme-color" content="#123D35">
 <link rel="canonical" href="https://cbs-inter-college.eatoniainfotech.workers.dev/teachers">
 <link rel="icon" href="/assets/cbs-crest.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css">
@@ -23,22 +23,16 @@
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/about">Our School</a><span aria-hidden="true">/</span><span aria-current="page">Teachers Directory</span></nav>
       <div class="page-intro-grid">
         <h1>Faculty &amp; <em>educators.</em></h1>
-        <p>Search teachers by name, qualification, subject or department.</p>
+        <p>Search approved teachers by name, qualification, subject or department. Private contact details are never exposed publicly.</p>
       </div>
     </div>
   </section>
 
-  <!-- Module 03: Teachers Directory (Demo Cards Active by Default) -->
   <section class="section">
     <div class="wrap stack-lg">
-      <div class="callout callout-preview">
-        <span class="callout-icon" aria-hidden="true">i</span>
-        <div><strong>Demo Faculty List:</strong> Names and profiles below are fictional demo entries demonstrating search, department and subject filters. Replace with approved CBS Inter College faculty records before final publication.</div>
-      </div>
-
       <div class="row-between">
-        <strong style="font-size:14px" id="teacherCount">Showing 8 demo faculty profiles</strong>
-        <a href="/teacher-registration" class="btn btn-outline btn-sm">Teacher registration portal →</a>
+        <strong style="font-size:14px" id="teacherCount">Loading faculty directory...</strong>
+        <a href="/teacher-registration" class="btn btn-outline btn-sm">New teacher registration →</a>
       </div>
 
       <div class="toolbar">
@@ -48,99 +42,98 @@
         </div>
         <select id="deptFilter" aria-label="Filter by department">
           <option value="All">All departments</option>
-          <option value="Science">Science</option>
-          <option value="Mathematics">Mathematics</option>
-          <option value="Languages">Languages</option>
-          <option value="Humanities">Humanities</option>
-          <option value="Primary">Primary</option>
-          <option value="Technology">Technology</option>
-        </select>
-        <select id="subjectFilter" aria-label="Filter by subject">
-          <option value="All">All subjects</option>
-          <option value="Physics">Physics</option>
-          <option value="Mathematics">Mathematics</option>
-          <option value="Chemistry">Chemistry</option>
-          <option value="Biology">Biology</option>
-          <option value="Hindi">Hindi</option>
-          <option value="English">English</option>
-          <option value="History">History</option>
-          <option value="Civics">Civics</option>
-          <option value="Geography">Geography</option>
-          <option value="Computer Basics">Computer Basics</option>
-          <option value="Science">Science</option>
         </select>
       </div>
 
-      <div id="teacherGrid"></div>
+      <div id="teacherGrid" aria-live="polite"></div>
     </div>
   </section>
 </main>
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
-  import { renderEmptyState } from '/assets/js/components/ui.js';
+  import { getSupabase, storagePublicUrl } from '/assets/js/services/supabase-client.js';
+  import { renderEmptyState, renderSkeletonCards } from '/assets/js/components/ui.js';
   import { escapeHtml } from '/assets/js/utils/validate.js';
   initPublicShell('teachers');
-
-  const DEMO_FACULTY = [
-    { name: 'Mr. Arvind Sharma [Demo]', initials: 'AS', role: 'Senior Lecturer', dept: 'Science', subjects: ['Physics', 'Mathematics'], qualification: 'M.Sc. Physics, B.Ed.', classes: 'Class XI–XII (Science)' },
-    { name: 'Mrs. Sunita Verma [Demo]', initials: 'SV', role: 'Senior Lecturer', dept: 'Languages', subjects: ['Hindi', 'English'], qualification: 'M.A. Hindi, B.Ed.', classes: 'Class IX–XII' },
-    { name: 'Dr. Vivek Mishra [Demo]', initials: 'VM', role: 'Lecturer', dept: 'Science', subjects: ['Chemistry', 'Biology'], qualification: 'Ph.D., M.Sc. Chemistry', classes: 'Class XI–XII (Science)' },
-    { name: 'Mrs. Kavita Tiwari [Demo]', initials: 'KT', role: 'Lecturer', dept: 'Humanities', subjects: ['History', 'Civics'], qualification: 'M.A. History, B.Ed.', classes: 'Class XI–XII (Arts)' },
-    { name: 'Mr. Rohit Yadav [Demo]', initials: 'RY', role: 'Assistant Teacher', dept: 'Mathematics', subjects: ['Mathematics', 'Science'], qualification: 'B.Sc., B.Ed.', classes: 'Class VI–X' },
-    { name: 'Ms. Priya Pandey [Demo]', initials: 'PP', role: 'Assistant Teacher', dept: 'Languages', subjects: ['English', 'Geography'], qualification: 'M.A. English, B.Ed.', classes: 'Class VI–X' },
-    { name: 'Mr. Aman Gupta [Demo]', initials: 'AG', role: 'Computer Instructor', dept: 'Technology', subjects: ['Computer Basics', 'Mathematics'], qualification: 'BCA, MCA', classes: 'Class VI–XII' },
-    { name: 'Mrs. Meena Dubey [Demo]', initials: 'MD', role: 'Primary Teacher', dept: 'Primary', subjects: ['Hindi', 'Mathematics', 'Science'], qualification: 'B.A., D.El.Ed.', classes: 'Playway – Class V' }
-  ];
 
   const grid = document.getElementById('teacherGrid');
   const countEl = document.getElementById('teacherCount');
   const search = document.getElementById('teacherSearch');
   const dept = document.getElementById('deptFilter');
-  const subj = document.getElementById('subjectFilter');
+  let faculty = [];
 
   function render() {
     const q = search.value.trim().toLowerCase();
-    const list = DEMO_FACULTY.filter(t => {
-      const mDept = dept.value === 'All' || t.dept === dept.value;
-      const mSubj = subj.value === 'All' || t.subjects.includes(subj.value);
-      const mQ = !q || [t.name, t.role, t.dept, t.qualification, ...t.subjects].join(' ').toLowerCase().includes(q);
-      return mDept && mSubj && mQ;
+    const list = faculty.filter(t => {
+      const mDept = dept.value === 'All' || t.department === dept.value;
+      const hay = [t.full_name, t.designation, t.department, t.qualification, t.preferred_subjects, t.preferred_classes].join(' ').toLowerCase();
+      return mDept && (!q || hay.includes(q));
     });
 
-    countEl.textContent = `Showing ${list.length} of ${DEMO_FACULTY.length} demo faculty profiles`;
+    if (!faculty.length) {
+      countEl.textContent = '0 published faculty profiles';
+      grid.innerHTML = renderEmptyState({
+        icon: '👩‍🏫',
+        title: 'Faculty directory awaiting publication',
+        message: 'Approved teachers explicitly published by the school administrator will appear here. Staff email addresses and phone numbers are kept strictly private.'
+      });
+      return;
+    }
+
+    countEl.textContent = `Showing ${list.length} of ${faculty.length} published faculty profiles`;
     if (!list.length) {
       grid.innerHTML = renderEmptyState({
         icon: '⌕',
         title: 'No matching faculty found',
-        message: 'Try clearing the search query or selecting All departments and subjects.',
+        message: 'Try clearing the search query or selecting All departments.',
         actionHtml: `<button type="button" class="btn btn-outline" id="resetFiltersBtn">Reset filters</button>`
       });
-      grid.querySelector('#resetFiltersBtn')?.addEventListener('click', () => { search.value = ''; dept.value = 'All'; subj.value = 'All'; render(); });
+      grid.querySelector('#resetFiltersBtn')?.addEventListener('click', () => { search.value = ''; dept.value = 'All'; render(); });
       return;
     }
 
-    grid.innerHTML = `<div class="grid-3">${list.map(t => `
-      <article class="profile-card">
+    grid.innerHTML = `<div class="grid-3">${list.map(t => {
+      const initials = t.full_name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'T';
+      const avatar = t.photo_path ? `<img src="${escapeHtml(storagePublicUrl(t.photo_path))}" alt="${escapeHtml(t.full_name)}">` : escapeHtml(initials);
+      return `<article class="profile-card">
         <div class="row-wrap" style="flex-wrap:nowrap">
-          <div class="profile-avatar" aria-hidden="true">${escapeHtml(t.initials)}</div>
+          <div class="profile-avatar" aria-hidden="true">${avatar}</div>
           <div>
-            <span class="profile-role">${escapeHtml(t.role)} · ${escapeHtml(t.dept)}</span>
-            <h3>${escapeHtml(t.name)}</h3>
+            <span class="profile-role">${escapeHtml(t.designation || 'Faculty')} · ${escapeHtml(t.department || '')}</span>
+            <h3>${escapeHtml(t.full_name)}</h3>
           </div>
         </div>
         <div class="profile-meta">
-          <div><strong>Qualification:</strong> ${escapeHtml(t.qualification)}</div>
-          <div><strong>Subjects:</strong> ${escapeHtml(t.subjects.join(', '))}</div>
-          <div><strong>Classes:</strong> ${escapeHtml(t.classes)}</div>
+          ${t.qualification ? `<div><strong>Qualification:</strong> ${escapeHtml(t.qualification)}</div>` : ''}
+          ${t.preferred_subjects ? `<div><strong>Subjects:</strong> ${escapeHtml(t.preferred_subjects)}</div>` : ''}
+          ${t.preferred_classes ? `<div><strong>Classes:</strong> ${escapeHtml(t.preferred_classes)}</div>` : ''}
         </div>
-        <span class="badge badge-gold badge-plain" style="justify-self:start">Demo Profile</span>
-      </article>
-    `).join('')}</div>`;
+      </article>`;
+    }).join('')}</div>`;
   }
 
-  [search, dept, subj].forEach(el => el.addEventListener('input', render));
-  render();
+  grid.innerHTML = renderSkeletonCards(3);
+  try {
+    const sb = await getSupabase();
+    // Privacy-safe RPC returning ONLY non-PII public fields
+    const { data, error } = await sb.rpc('get_public_teachers');
+    if (error) throw error;
+    faculty = data || [];
+    const depts = [...new Set(faculty.map(t => t.department).filter(Boolean))].sort();
+    depts.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      dept.appendChild(opt);
+    });
+    render();
+  } catch {
+    countEl.textContent = 'Unavailable';
+    grid.innerHTML = `<div class="callout callout-danger">Unable to load faculty directory right now. Please try again later.</div>`;
+  }
+
+  search.addEventListener('input', render);
+  dept.addEventListener('change', render);
 </script>
 </body>
 </html>
