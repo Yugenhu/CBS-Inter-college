@@ -127,6 +127,7 @@
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
+  import { api } from '/assets/js/services/index.js';
   import { buildWhatsAppAdmissionUrl } from '/assets/js/config/school.js';
   import { validateForm, escapeHtml, cleanPhone } from '/assets/js/utils/validate.js';
   initPublicShell('admissions');
@@ -165,10 +166,25 @@
       </dl>
       ${data.message ? `<p class="muted" style="margin:0;font-size:14px"><strong>Note:</strong> ${escapeHtml(data.message)}</p>` : ''}
       <div class="row-wrap">
-        <a class="btn btn-primary" href="${url}" target="_blank" rel="noopener noreferrer" id="waLaunchBtn">Open WhatsApp &amp; send ↗</a>
+        <button type="button" class="btn btn-primary" id="saveAndWaBtn">Save Enquiry &amp; Open WhatsApp ↗</button>
         <button type="button" class="btn btn-outline" id="editEnquiryBtn">Edit details</button>
       </div>
+      <div id="waSavedOut" role="status"></div>
     `;
+    review.querySelector('#saveAndWaBtn').addEventListener('click', async (ev) => {
+      const b = ev.target;
+      b.disabled = true; b.textContent = 'Saving enquiry...';
+      try {
+        if (typeof api.submitAdmission === 'function') {
+          const saved = await api.submitAdmission(data);
+          review.querySelector('#waSavedOut').innerHTML = `<div class="callout callout-success"><strong>Enquiry Saved!</strong> Reference ID: <code>${escapeHtml(saved.ref)}</code>. Now opening WhatsApp so you can send it to the office.</div>`;
+        }
+      } catch (err) {
+        review.querySelector('#waSavedOut').innerHTML = `<div class="callout callout-warning">Could not save online right now — continuing straight to WhatsApp.</div>`;
+      }
+      b.disabled = false; b.textContent = 'Open WhatsApp Again ↗';
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
     review.querySelector('#editEnquiryBtn').addEventListener('click', () => {
       review.hidden = true;
       form.hidden = false;

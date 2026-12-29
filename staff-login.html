@@ -79,7 +79,7 @@
 </div>
 <script type="module">
   import { validateForm, escapeHtml } from '/assets/js/utils/validate.js';
-  import { mockService } from '/assets/js/services/mock-adapter.js';
+  import { api } from '/assets/js/services/index.js';
 
   const pwd = document.getElementById('password');
   const tgl = document.getElementById('togglePwd');
@@ -97,9 +97,14 @@
     const btn = document.getElementById('loginBtn');
     if (!validateForm(form)) return;
     btn.disabled = true; btn.textContent = 'Checking preview...';
-    const res = await mockService.simulateAuthLogin({ username: form.username.value.trim() });
-    btn.disabled = false; btn.textContent = 'Sign in (Simulated)';
-    out.innerHTML = `<div class="callout callout-preview" style="margin-top:10px">${escapeHtml(res.message)}</div>`;
+    try {
+      const res = await api.simulateAuthLogin({ username: form.username.value.trim(), password: form.password.value });
+      btn.disabled = false; btn.textContent = 'Sign in';
+      out.innerHTML = `<div class="callout callout-success" style="margin-top:10px">${escapeHtml(res.message)}</div>`;
+    } catch (err) {
+      btn.disabled = false; btn.textContent = 'Sign in';
+      out.innerHTML = `<div class="callout callout-danger" style="margin-top:10px">${escapeHtml(err.message || 'Sign-in failed. Check credentials.')}</div>`;
+    }
   });
 </script>
 </body>

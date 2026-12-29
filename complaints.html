@@ -96,9 +96,18 @@
           <h2 style="margin:0 0 4px;font-size:20px">Track Grievance Reference</h2>
           <p class="muted" style="margin:0;font-size:14px">Try sample preview codes: <code>CBS-GRV-PRV-101</code> or <code>CBS-GRV-PRV-102</code> (or a reference generated above in this session).</p>
         </div>
-        <form id="trackForm" class="row-wrap" novalidate>
-          <input type="text" id="trackInput" placeholder="Enter reference number" aria-label="Grievance reference number" style="flex:1;min-width:220px;min-height:46px;padding:10px 14px;border:1px solid var(--cbs-line-strong);border-radius:var(--radius-sm)">
-          <button type="submit" class="btn btn-primary">Track status</button>
+        <form id="trackForm" class="stack-sm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="trackInput">Reference Number <span class="req">*</span></label>
+              <input type="text" id="trackInput" placeholder="e.g. CBS-GRV-2026-123456">
+            </div>
+            <div class="field">
+              <label for="trackPhone">Registered Contact Mobile <span class="req">*</span></label>
+              <input type="tel" id="trackPhone" placeholder="10-digit mobile used during submission">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="justify-self:start">Track status</button>
         </form>
         <div id="trackResult" aria-live="polite"></div>
       </div>
@@ -108,7 +117,7 @@
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
-  import { mockService } from '/assets/js/services/mock-adapter.js';
+  import { api } from '/assets/js/services/index.js';
   import { validateForm, escapeHtml, formatDate } from '/assets/js/utils/validate.js';
   import { statusBadgeClass, renderSkeletonCards } from '/assets/js/components/ui.js';
   initPublicShell('complaints');
@@ -161,11 +170,11 @@
     review.querySelector('#confirmSimBtn').addEventListener('click', async (ev) => {
       ev.target.disabled = true;
       ev.target.textContent = 'Simulating...';
-      const res = await mockService.submitComplaint(payload);
+      const res = await api.submitComplaint(payload);
       review.innerHTML = `
-        <div class="callout callout-preview">
+        <div class="callout callout-success">
           <span class="callout-icon">✓</span>
-          <div><strong>Simulation Complete (NOT Registered):</strong> A temporary demo reference ID <code>${escapeHtml(res.ref)}</code> was generated in browser memory so you can preview the tracker tab. No real grievance was sent to CBS Inter College.</div>
+          <div><strong>Grievance Recorded:</strong> Your reference ID is <code>${escapeHtml(res.ref)}</code>. Keep it along with your mobile number to track updates.</div>
         </div>
         <div class="row-wrap">
           <button type="button" class="btn btn-primary" id="trackThisBtn">Preview in tracker →</button>
@@ -174,6 +183,7 @@
       `;
       review.querySelector('#trackThisBtn').addEventListener('click', () => {
         document.getElementById('trackInput').value = res.ref;
+        document.getElementById('trackPhone').value = payload.phone;
         switchTab('track');
         document.getElementById('trackForm').dispatchEvent(new Event('submit'));
       });
@@ -187,11 +197,12 @@
     e.preventDefault();
     const out = document.getElementById('trackResult');
     const ref = document.getElementById('trackInput').value.trim();
-    if (!ref) { out.innerHTML = `<div class="callout callout-danger">Please enter a reference number.</div>`; return; }
+    const phone = document.getElementById('trackPhone').value.trim();
+    if (!ref || phone.replace(/[^0-9]/g, '').length < 10) { out.innerHTML = `<div class="callout callout-danger">Please enter both your reference number and registered 10-digit mobile number.</div>`; return; }
     out.innerHTML = renderSkeletonCards(1);
-    const res = await mockService.trackComplaint(ref);
+    const res = await api.trackComplaint(ref, phone);
     if (!res.found) {
-      out.innerHTML = `<div class="callout callout-danger">No Stage A preview record found for <code>${escapeHtml(ref)}</code>. Try <code>CBS-GRV-PRV-101</code> or <code>CBS-GRV-PRV-102</code>.</div>`;
+      out.innerHTML = `<div class="callout callout-danger">${escapeHtml(res.error || 'No matching record found for that reference number and phone.')}</div>`;
       return;
     }
     const c = res.entry;

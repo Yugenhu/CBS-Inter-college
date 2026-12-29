@@ -54,7 +54,7 @@
 <footer class="footer" id="site-footer"></footer>
 <script type="module">
   import { initPublicShell } from '/assets/js/components/shell.js';
-  import { mockService } from '/assets/js/services/mock-adapter.js';
+  import { api } from '/assets/js/services/index.js';
   import { openModal, renderEmptyState, renderSkeletonCards, showToast } from '/assets/js/components/ui.js';
   import { escapeHtml, formatDate } from '/assets/js/utils/validate.js';
   initPublicShell('notices');
@@ -78,22 +78,16 @@
             <span class="muted" style="font-size:13px">Date: ${escapeHtml(formatDate(n.date))}</span>
           </div>
           <p style="margin:6px 0">${escapeHtml(n.body)}</p>
-          ${n.hasPdf ? `<div class="callout callout-info"><span class="callout-icon">📄</span><div><strong>Attachment slot:</strong> ${escapeHtml(n.pdfName)}<br><span style="font-size:12px">Official PDF storage activates in Stage B.</span></div></div>` : ''}
+          ${n.hasPdf ? `<div class="callout callout-info"><span class="callout-icon">📄</span><div><strong>Attachment:</strong> ${escapeHtml(n.pdfName)}</div></div>` : ''}
         </div>
       `,
-      footerHtml: `
-        ${n.hasPdf ? `<button type="button" class="btn btn-outline" id="simPdfBtn">Download preview info</button>` : ''}
-        <button type="button" class="btn btn-primary" data-modal-close>Close</button>
-      `,
-      onMount(el) {
-        el.querySelector('#simPdfBtn')?.addEventListener('click', () => showToast('No real PDF uploaded in Stage A preview.', 'warning'));
-      }
+      footerHtml: `<button type="button" class="btn btn-primary" data-modal-close>Close</button>`
     });
   }
 
   async function load() {
     listEl.innerHTML = renderSkeletonCards(2);
-    const items = await mockService.listNotices({ category: activeCat, includeArchived: archivedToggle.checked });
+    const items = await api.listNotices({ category: activeCat, includeArchived: archivedToggle.checked });
     if (!items.length) {
       listEl.innerHTML = renderEmptyState({ icon: '📋', title: 'No notices in this category', message: 'Try selecting another category or including archived notices.' });
       return;
